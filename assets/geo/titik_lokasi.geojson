@@ -1,0 +1,22 @@
+{
+"type": "FeatureCollection",
+"name": "titik_lokasi",
+"features": [
+{ "type": "Feature", "properties": { "id": 1, "nama": "BP3K Pamboborang", "kategori": "Perkantoran" }, "geometry": { "type": "Point", "coordinates": [ 118.938931, -3.541202 ] } },
+{ "type": "Feature", "properties": { "id": 2, "nama": "TK Miftahul Qalam", "kategori": "Pendidikan" }, "geometry": { "type": "Point", "coordinates": [ 118.938107, -3.540363 ] } },
+{ "type": "Feature", "properties": { "id": 3, "nama": "Poskesdes Konja", "kategori": "Kesehatan" }, "geometry": { "type": "Point", "coordinates": [ 118.937452, -3.538653 ] } },
+{ "type": "Feature", "properties": { "id": 4, "nama": "SDN No. 50 Inpres Konja", "kategori": "Pendidikan" }, "geometry": { "type": "Point", "coordinates": [ 118.937394, -3.538876 ] } },
+{ "type": "Feature", "properties": { "id": 5, "nama": "Musholla Lagama", "kategori": "Musholla" }, "geometry": { "type": "Point", "coordinates": [ 118.934986, -3.535252 ] } },
+{ "type": "Feature", "properties": { "id": 6, "nama": "Kantor Desa Pamboborang", "kategori": "Kantor Desa" }, "geometry": { "type": "Point", "coordinates": [ 118.941817, -3.532887 ] } },
+{ "type": "Feature", "properties": { "id": 7, "nama": "Kompleks Makam Imanang", "kategori": "Makam" }, "geometry": { "type": "Point", "coordinates": [ 118.941849, -3.531855 ] } },
+{ "type": "Feature", "properties": { "id": 8, "nama": "Lapangan Bola Tanete", "kategori": "Lapangan" }, "geometry": { "type": "Point", "coordinates": [ 118.943918, -3.535895 ] } },
+{ "type": "Feature", "properties": { "id": 9, "nama": "Masjid Al Islah Pamboborang", "kategori": "Masjid" }, "geometry": { "type": "Point", "coordinates": [ 118.942624, -3.532391 ] } },
+{ "type": "Feature", "properties": { "id": 10, "nama": "Masjid An-Nur Sirannuang", "kategori": "Masjid" }, "geometry": { "type": "Point", "coordinates": [ 118.939725, -3.541791 ] } },
+{ "type": "Feature", "properties": { "id": 11, "nama": "Masjid Baitul Abrar Galung Paara", "kategori": "Masjid" }, "geometry": { "type": "Point", "coordinates": [ 118.934004, -3.519567 ] } },
+{ "type": "Feature", "properties": { "id": 12, "nama": "Masjid Baitul Ishlah Pamboborang Selatan", "kategori": "Masjid" }, "geometry": { "type": "Point", "coordinates": [ 118.942201, -3.535267 ] } },
+{ "type": "Feature", "properties": { "id": 13, "nama": "Masjid Baitus Saadah", "kategori": "Masjid" }, "geometry": { "type": "Point", "coordinates": [ 118.936684, -3.538781 ] } },
+{ "type": "Feature", "properties": { "id": 14, "nama": "Masjid Nurul Ashar Galung Paara Selatan", "kategori": "Masjid" }, "geometry": { "type": "Point", "coordinates": [ 118.935778, -3.5219 ] } },
+{ "type": "Feature", "properties": { "id": 15, "nama": "SDN 21 Pamboborang", "kategori": "Pendidikan" }, "geometry": { "type": "Point", "coordinates": [ 118.942677, -3.536166 ] } },
+{ "type": "Feature", "properties": { "id": 16, "nama": "SDN 51 Galung Paara", "kategori": "Pendidikan" }, "geometry": { "type": "Point", "coordinates": [ 118.933874, -3.519863 ] } }
+]
+}

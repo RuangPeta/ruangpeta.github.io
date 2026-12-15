@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="id" data-mode="light" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruang Peta — Jasa Pembuatan Peta Profesional</title>
+<meta name="claude:search" content="Website jasa pembuatan peta Ruang Peta. Pengunjung memilih jenis peta dari katalog berharga (tematik, rawan bencana, topografi, administrasi, site plan, citra), melihat layout, portofolio, dan peta interaktif, lalu memesan lewat alur lima langkah dengan estimasi harga yang dikirim ke WhatsApp. Tampilan kalem dengan peta kontur bergerak; pemilik mengubah harga dan isi lewat mode pemilik tersembunyi.">
+<meta name="description" content="Ruang Peta: jasa pembuatan peta tematik, peta rawan bencana, topografi, administrasi, site plan, citra satelit, peta interaktif, hingga peta ilustrasi. Pesan lewat WhatsApp 0877-8789-4139.">
+<meta property="og:title" content="Ruang Peta — Jasa Pembuatan Peta Profesional">
+<meta property="og:description" content="Peta tematik, kebencanaan, topografi, administrasi, dan lainnya. Pilih jenis peta & layout, lalu pesan via WhatsApp.">
+<meta property="og:image" content="assets/img/logo/og-ruang-peta.jpg">
+<meta name="theme-color" content="#2E8C82">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo/simbol-ruang-peta-hitam.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/kelola.css">
+<script>
+/* muat konfigurasi pemilik tanpa tertahan cache: pemilik selalu versi terbaru, pengunjung diperbarui tiap 10 menit */
+(function () {
+  var v = Math.floor(Date.now() / 6e5);
+  try { if (sessionStorage.getItem('rp-pemilik') === '1') v = Date.now(); } catch (e) {}
+  document.write('<script src="assets/js/konfigurasi.js?v=' + v + '"><\/script>');
+})();
+</script>
+<script>
+/* terapkan tampilan dari konfigurasi pemilik sebelum halaman digambar (hindari kedip) */
+(function () {
+  try {
+    var k = window.RP_KONFIG || {}, s = k.tampilan || {}, d = document.documentElement;
+    if (sessionStorage.getItem('rp-pemilik') === '1') {
+      var dr = JSON.parse(localStorage.getItem('rp-draf') || 'null');
+      if (dr && dr.tampilan) s = dr.tampilan;
+    }
+    var mode = s.mode || 'light';
+    if (mode === 'auto') mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.mode = mode;
+    if (s.motion) d.dataset.motion = s.motion;
+    if (s.font) d.dataset.font = s.font;
+    if (s.radius) d.dataset.radius = s.radius;
+    if (s.primary) d.style.setProperty('--primary', s.primary);
+    if (s.accent) d.style.setProperty('--accent', s.accent);
+    if (s.scale) d.style.setProperty('--text-scale', s.scale);
+    if (s.pattern === false) d.dataset.pattern = 'off';
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#utama">Langsung ke isi</a>
+
+<!-- ikon (gaya garis, tanpa emoji) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3 8.7 2.7a1 1 0 0 0-1.4 0L2.7 7.3a1 1 0 0 0 0 1.4l12.6 12.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z"/><path d="m7.5 10.5 2-2"/><path d="m10.5 13.5 2-2"/><path d="m13.5 16.5 2-2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+    <symbol id="i-satellite" viewBox="0 0 24 24"><path d="m13 7 4-4 4 4-4 4"/><path d="m7 13-4 4 4 4 4-4"/><path d="m9 9 6 6"/><path d="m11 7 6 6-4 4-6-6z"/><path d="M16 21a5 5 0 0 0 5-5"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+    <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 18c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="M9.06 11.9 17.1 3.9a2.1 2.1 0 1 1 3 3l-8 8"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M3 21l1.7-4.6A9 9 0 1 1 8 20z"/><path d="M9.5 8.5c0 3.5 2.5 6 6 6l1-1.5-2-1-1 1c-1-.4-2-1.4-2.5-2.5l1-1-1-2z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-zoomin" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></symbol>
+    <symbol id="i-zoomout" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 17v4M17 19h4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+  </defs>
+</svg>
+
+<header class="site" id="atas">
+  <div class="wrap nav-row">
+    <a href="#atas" class="brand" aria-label="Ruang Peta, ke atas halaman">
+      <svg class="brand-mark" viewBox="0 0 112 136" aria-hidden="true">
+        <path class="bm-ink" d="M0 0 H64 A44 44 0 0 1 78 85 L112 136 H81 L50 90 H28 V136 H0 Z M82 76 L64 28 L52 54 L42 40 L28 76 Z" fill-rule="evenodd"/>
+        <path class="bm-gray" d="M42 40 L52 54 L46 76 L40 76 Z"/><path class="bm-gray" d="M64 28 L82 76 L68 76 Z"/>
+        <path class="bm-gray" d="M34 96 L48 96 L48 108 L34 108 Z"/><path class="bm-gray" d="M58 122 L67 122 L67 134 L58 134 Z"/>
+        <path class="bm-org" d="M34 114 L54 114 L54 134 L34 134 Z"/>
+      </svg>
+      <span class="brand-txt"><b>RUANG PETA</b><small>Jasa Pembuatan Peta</small></span>
+    </a>
+    <nav class="main-nav" id="menu" aria-label="Navigasi utama">
+      <a href="#layanan">Layanan</a>
+      <a href="#katalog">Menu Peta</a>
+      <a href="#layout">Layout</a>
+      <a href="#peta-hidup">Peta Interaktif</a>
+      <a href="#portofolio">Portofolio</a>
+      <a href="#proses">Proses</a>
+      <a href="#pesan">Pesan</a>
+    </nav>
+    <div class="nav-act">
+      <a class="btn btn-wa sm hide-sm" href="#pesan" data-wa-cepat><svg><use href="#i-chat"/></svg>Pesan via WA</a>
+      <button class="icon-btn show-sm" id="btnMenu" aria-label="Buka menu" aria-controls="menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="utama">
+
+<!-- ======================= HERO ======================= -->
+<section class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow" data-reveal><span class="dot"></span><span data-edit="hero-eyebrow">Jasa Pembuatan Peta Profesional</span></p>
+      <h1 data-reveal style="--i:1"><span data-edit="hero-h1a">Peta yang rapi, jelas,</span> <em data-edit="hero-h1b">dan hidup.</em></h1>
+      <p class="lead" data-reveal style="--i:2" data-edit="hero-lead">Dari peta tematik, peta rawan bencana, topografi, administrasi, sampai peta interaktif dan ilustrasi. Anda pilih jenis peta dan layout-nya, kami kerjakan sesuai kaidah kartografi.</p>
+      <div class="hero-cta" data-reveal style="--i:3">
+        <a href="#katalog" class="btn btn-primary">Pilih Jenis Peta <svg><use href="#i-arrow"/></svg></a>
+        <a href="#pesan" class="btn btn-ghost" data-wa-cepat><svg><use href="#i-chat"/></svg>Konsultasi Gratis</a>
+      </div>
+      <ul class="hero-stats" data-reveal style="--i:4">
+        <li><b data-count="56">0</b><span>jenis peta</span></li>
+        <li><b data-count="14">0</b><span>pilihan layout</span></li>
+        <li><b data-count="58">0</b><span>contoh karya</span></li>
+      </ul>
+    </div>
+
+    <figure class="living-map" id="livingMap" data-reveal style="--i:2" aria-label="Peta kontur Desa Pamboborang yang bergerak">
+      <div class="lm-top">
+        <span class="lm-title"><svg><use href="#i-compass"/></svg> Desa Pamboborang · Majene</span>
+        <span class="lm-live"><i></i>peta hidup</span>
+      </div>
+      <div class="lm-stage">
+        <svg id="heroSvg" role="img" aria-label="Kontur, sungai, batas desa, dan titik fasilitas Desa Pamboborang"></svg>
+        <div class="lm-tip" id="lmTip" hidden></div>
+      </div>
+      <figcaption class="lm-foot">
+        <span class="mono" id="lmCoord">3°31′ LS · 118°56′ BT</span>
+        <span class="lm-scale"><i></i><span id="lmScale">500 m</span></span>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="ticker"></div>
+  </div>
+</section>
+
+<!-- ======================= LAYANAN ======================= -->
+<section class="sec" id="layanan">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="eyebrow"><span class="dot"></span>Layanan</p>
+      <h2 data-edit="layanan-h2">Satu tempat untuk semua kebutuhan peta</h2>
+      <p class="sec-lead" data-edit="layanan-lead">Sebelas kelompok layanan. Klik salah satu untuk langsung melihat menu petanya.</p>
+    </div>
+    <div class="svc-grid" id="svcGrid"></div>
+  </div>
+</section>
+
+<!-- ======================= KATALOG ======================= -->
+<section class="sec sec-tint" id="katalog">
+  <div class="wrap">
+    <div class="sec-head split" data-reveal>
+      <div>
+        <p class="eyebrow"><span class="dot"></span>Menu Peta</p>
+        <h2 data-edit="katalog-h2">Pilih peta yang ingin dibuat</h2>
+        <p class="sec-lead" data-edit="katalog-lead">Tandai satu atau beberapa jenis peta. Pilihan Anda otomatis masuk ke formulir pesanan.</p>
+      </div>
+      <label class="search">
+        <svg><use href="#i-search"/></svg>
+        <input type="search" id="cari" placeholder="Cari peta: longsor, kontur, site plan…" aria-label="Cari jenis peta">
+      </label>
+    </div>
+    <div class="chips" id="filterKat" role="tablist" aria-label="Filter kelompok peta"></div>
+    <p class="count-line" id="katCount" aria-live="polite"></p>
+    <div class="cat-grid" id="catGrid"></div>
+    <div class="center"><button class="btn btn-ghost" id="catMore" hidden>Tampilkan lebih banyak</button></div>
+  </div>
+</section>
+
+<!-- ======================= LAYOUT ======================= -->
+<section class="sec" id="layout">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="eyebrow"><span class="dot"></span>Pilihan Layout</p>
+      <h2 data-edit="layout-h2">Mau tampilan petanya seperti apa?</h2>
+      <p class="sec-lead" data-edit="layout-lead">Pilih dari layout yang sudah jadi, atau rancang sendiri susunannya di bawah.</p>
+    </div>
+    <div class="lay-grid" id="layGrid" role="radiogroup" aria-label="Pilihan layout"></div>
+
+    <div class="builder" data-reveal>
+      <div class="builder-ctrl">
+        <h3>Rancang layout sendiri</h3>
+        <p class="muted">Atur susunan elemen; pratinjau di samping berubah langsung.</p>
+        <div class="field">
+          <span class="lbl">Orientasi kertas</span>
+          <div class="seg" data-b="orientasi">
+            <button type="button" data-v="lanskap" aria-pressed="true">Lanskap</button>
+            <button type="button" data-v="potret" aria-pressed="false">Potret</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Posisi panel informasi</span>
+          <div class="seg" data-b="panel">
+            <button type="button" data-v="kanan" aria-pressed="true">Kanan</button>
+            <button type="button" data-v="kiri" aria-pressed="false">Kiri</button>
+            <button type="button" data-v="bawah" aria-pressed="false">Bawah</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Foto lokasi</span>
+          <div class="seg" data-b="foto">
+            <button type="button" data-v="tanpa" aria-pressed="true">Tanpa</button>
+            <button type="button" data-v="atas-bawah" aria-pressed="false">Atas-bawah</button>
+            <button type="button" data-v="kiri-kanan" aria-pressed="false">Kiri-kanan</button>
+            <button type="button" data-v="keliling" aria-pressed="false">Keliling</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Gaya</span>
+          <div class="seg" data-b="gaya">
+            <button type="button" data-v="klasik" aria-pressed="true">Klasik putih</button>
+            <button type="button" data-v="gelap" aria-pressed="false">Modern gelap</button>
+            <button type="button" data-v="infografis" aria-pressed="false">Infografis</button>
+          </div>
+        </div>
+        <div class="toggles">
+          <label class="tg"><input type="checkbox" data-b="judulAtas"><span></span>Pita judul di atas</label>
+          <label class="tg"><input type="checkbox" data-b="inset" checked><span></span>Peta inset lokasi</label>
+          <label class="tg"><input type="checkbox" data-b="qr"><span></span>Kode QR</label>
+          <label class="tg"><input type="checkbox" data-b="logo" checked><span></span>Logo instansi</label>
+        </div>
+        <button type="button" class="btn btn-primary" id="pakaiRancangan"><svg><use href="#i-check"/></svg>Pakai rancangan ini</button>
+      </div>
+      <div class="builder-prev">
+        <div class="paper" id="paper" data-orientasi="lanskap" data-panel="kanan" data-foto="tanpa" data-gaya="klasik">
+          <div class="p-title">JUDUL PETA</div>
+          <div class="p-body">
+            <div class="p-map">
+              <svg viewBox="0 0 200 140" preserveAspectRatio="none" aria-hidden="true">
+                <path class="pm-land" d="M0 0h200v140H0z"/>
+                <path class="pm-area" d="M70 20 120 30 150 70 130 115 85 125 60 80z"/>
+                <path class="pm-river" d="M0 95c30-10 50 5 80-10s50-40 80-30 30 0 40-5"/>
+                <path class="pm-road" d="M20 140 60 90 110 75 160 20"/>
+              </svg>
+              <div class="p-photos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="p-panel">
+              <div class="pp-head"><span></span><b></b></div>
+              <div class="pp-legend"><i></i><i></i><i></i><i></i></div>
+              <div class="pp-scale"></div>
+              <div class="pp-inset"></div>
+              <div class="pp-qr"></div>
+              <div class="pp-logo"><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <p class="paper-cap" id="paperCap"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PETA INTERAKTIF ======================= -->
+<section class="sec sec-tint" id="peta-hidup">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="eyebrow"><span class="dot"></span>Peta Interaktif</p>
+      <h2 data-edit="webmap-h2">Peta yang bisa digeser, diperbesar, dan diklik</h2>
+      <p class="sec-lead" data-edit="webmap-lead">Contoh peta web dari data analisis kami. Ganti tema di bawah, klik titik fasilitas untuk melihat namanya.</p>
+    </div>
+    <div class="webmap" data-reveal>
+      <div class="wm-side">
+        <div class="wm-tabs" role="tablist" aria-label="Tema peta">
+          <button role="tab" data-tema="longsor" aria-selected="true"><i style="--c:#E4826B"></i>Rawan Longsor</button>
+          <button role="tab" data-tema="banjir" aria-selected="false"><i style="--c:#3F7FBF"></i>Rawan Banjir</button>
+          <button role="tab" data-tema="lereng" aria-selected="false"><i style="--c:#F4B887"></i>Kemiringan Lereng</button>
+          <button role="tab" data-tema="tutupan" aria-selected="false"><i style="--c:#93C78D"></i>Tutupan Lahan</button>
+          <button role="tab" data-tema="fasilitas" aria-selected="false"><i style="--c:#2E9A6B"></i>Fasilitas Umum</button>
+        </div>
+        <div class="wm-legend" id="wmLegend" aria-live="polite"></div>
+        <div class="wm-base">
+          <span class="lbl">Peta dasar</span>
+          <div class="seg" id="wmBase">
+            <button type="button" data-v="kalem" aria-pressed="true">Kalem</button>
+            <button type="button" data-v="citra" aria-pressed="false">Citra</button>
+          </div>
+        </div>
+        <p class="muted small">Analisis pembobotan sederhana untuk contoh portofolio, bukan peta resmi BNPB/PVMBG.</p>
+      </div>
+      <div class="wm-map" id="wmMap" aria-label="Peta interaktif Desa Pamboborang"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PORTOFOLIO ======================= -->
+<section class="sec" id="portofolio">
+  <div class="wrap">
+    <div class="sec-head split" data-reveal>
+      <div>
+        <p class="eyebrow"><span class="dot"></span>Portofolio</p>
+        <h2 data-edit="porto-h2">Hasil kerja kami</h2>
+        <p class="sec-lead" data-edit="porto-lead">Klik gambar untuk membuka, lalu gulir atau seret untuk melihat detail peta.</p>
+      </div>
+      <div class="chips" id="filterPorto" role="tablist" aria-label="Filter portofolio">
+        <button role="tab" data-g="semua" aria-selected="true">Semua</button>
+        <button role="tab" data-g="tematik" aria-selected="false">Tematik &amp; Bencana</button>
+        <button role="tab" data-g="nontematik" aria-selected="false">Non-tematik</button>
+        <button role="tab" data-g="layout" aria-selected="false">Layout</button>
+      </div>
+    </div>
+    <div class="masonry" id="porto"></div>
+    <div class="center"><button class="btn btn-ghost" id="portoMore">Muat lebih banyak</button></div>
+  </div>
+</section>
+
+<!-- ======================= PROSES ======================= -->
+<section class="sec sec-tint" id="proses">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="eyebrow"><span class="dot"></span>Proses Kerja</p>
+      <h2 data-edit="proses-h2">Dari obrolan sampai peta siap cetak</h2>
+    </div>
+    <ol class="steps" id="steps">
+      <li data-reveal style="--i:0"><span class="st-no">01</span><h3 data-edit="proses-01-j">Konsultasi</h3><p data-edit="proses-01-p">Ceritakan kebutuhan lewat WhatsApp: jenis peta, wilayah, tujuan, dan tenggat.</p></li>
+      <li data-reveal style="--i:1"><span class="st-no">02</span><h3 data-edit="proses-02-j">Data</h3><p data-edit="proses-02-p">Kami siapkan data resmi (BIG, DEMNAS, BPS, OSM, citra satelit) atau memakai data dari Anda.</p></li>
+      <li data-reveal style="--i:2"><span class="st-no">03</span><h3 data-edit="proses-03-j">Pengolahan</h3><p data-edit="proses-03-p">Analisis dan digitasi di QGIS/ArcGIS: overlay, klasifikasi, kontur, pembobotan.</p></li>
+      <li data-reveal style="--i:3"><span class="st-no">04</span><h3 data-edit="proses-04-j">Layout &amp; Revisi</h3><p data-edit="proses-04-p">Tata letak sesuai pilihan Anda, lalu draf dikirim untuk dicek dan direvisi.</p></li>
+      <li data-reveal style="--i:4"><span class="st-no">05</span><h3 data-edit="proses-05-j">Serah Terima</h3><p data-edit="proses-05-p">File akhir PDF/PNG resolusi tinggi, data SHP/GeoPackage bila diperlukan.</p></li>
+    </ol>
+    <div class="trust" data-reveal>
+      <div><svg><use href="#i-compass"/></svg><b data-edit="unggul-1-j">Kaidah kartografi</b><span data-edit="unggul-1-p">Judul, skala, arah utara, legenda, grid koordinat, inset, dan sumber data.</span></div>
+      <div><svg><use href="#i-database"/></svg><b data-edit="unggul-2-j">Sumber data jelas</b><span data-edit="unggul-2-p">BIG, DEMNAS, BPS, BNPB, OpenStreetMap, Sentinel-2, dan survei lapangan.</span></div>
+      <div><svg><use href="#i-refresh"/></svg><b data-edit="unggul-3-j">Bisa revisi</b><span data-edit="unggul-3-p">Draf dikirim lebih dulu agar isi dan tampilan sesuai keinginan.</span></div>
+      <div><svg><use href="#i-file"/></svg><b data-edit="unggul-4-j">Format lengkap</b><span data-edit="unggul-4-p">PDF, PNG/JPG, SHP/GeoPackage, proyek QGIS, dan siap cetak.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PESAN ======================= -->
+<section class="sec" id="pesan">
+  <div class="wrap">
+    <div class="sec-head split" data-reveal>
+      <div>
+        <p class="eyebrow"><span class="dot"></span>Pemesanan</p>
+        <h2 data-edit="pesan-h2">Pesan peta dalam 5 langkah</h2>
+        <p class="sec-lead" data-edit="pesan-lead">Pilih peta, pilih layout, tentukan kapan dibutuhkan, lengkapi detail, lalu kirim lewat WhatsApp. Estimasi harga langsung terhitung.</p>
+      </div>
+      <a class="wa-card" href="https://wa.me/6287787894139" target="_blank" rel="noopener" data-wa-langsung>
+        <span class="wa-ic"><svg><use href="#i-chat"/></svg></span>
+        <span><small>WhatsApp Ruang Peta</small><b data-wa-tampil>0877-8789-4139</b></span>
+        <svg class="wa-go"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+
+    <ol class="stepper" id="stepper" aria-label="Langkah pemesanan">
+      <li><button type="button" data-ke="1"><i>1</i><span>Peta</span></button></li>
+      <li><button type="button" data-ke="2"><i>2</i><span>Layout</span></button></li>
+      <li><button type="button" data-ke="3"><i>3</i><span>Waktu</span></button></li>
+      <li><button type="button" data-ke="4"><i>4</i><span>Detail</span></button></li>
+      <li><button type="button" data-ke="5"><i>5</i><span>Kirim</span></button></li>
+    </ol>
+
+    <div class="wiz">
+      <form class="wiz-main" id="orderForm" novalidate>
+        <!-- 1. peta -->
+        <div class="wiz-step" data-step="1">
+          <h3>Peta apa yang Anda butuhkan?</h3>
+          <p class="muted">Tambahkan satu atau beberapa jenis peta. Atur jumlahnya bila butuh untuk beberapa wilayah.</p>
+          <div class="cart" id="cart" aria-live="polite"></div>
+          <p class="err" id="err1" hidden>Pilih minimal satu jenis peta.</p>
+          <div class="picker">
+            <div class="picker-head">
+              <label class="search sm"><svg><use href="#i-search"/></svg><input type="search" id="pickCari" placeholder="Cari jenis peta…" aria-label="Cari jenis peta untuk ditambahkan"></label>
+              <select id="pickKat" aria-label="Kelompok peta"></select>
+            </div>
+            <div class="picker-list" id="pickList"></div>
+          </div>
+        </div>
+        <!-- 2. layout -->
+        <div class="wiz-step" data-step="2" hidden>
+          <h3>Layout peta seperti apa?</h3>
+          <p class="muted">Klik untuk memilih. Gambar bisa diperbesar di bagian <a href="#layout" class="link">Pilihan Layout</a>.</p>
+          <div class="opt-grid lay-pick" id="layPick" role="radiogroup" aria-label="Pilih layout"></div>
+          <p class="err" id="err2" hidden>Pilih salah satu layout, atau pilih “Serahkan ke Ruang Peta”.</p>
+        </div>
+        <!-- 3. waktu -->
+        <div class="wiz-step" data-step="3" hidden>
+          <h3>Kapan peta dibutuhkan?</h3>
+          <p class="muted">Pilih tanggal; paket pengerjaan yang sesuai dipilihkan otomatis dan bisa Anda ganti.</p>
+          <label class="fld date-fld"><span>Tanggal peta dibutuhkan <em>*</em></span><input type="date" id="fTanggal"></label>
+          <p class="hint" id="tglInfo" aria-live="polite"></p>
+          <div class="opt-grid tier" id="tierPick" role="radiogroup" aria-label="Paket waktu pengerjaan"></div>
+          <p class="err" id="err3" hidden>Isi tanggal dan pilih paket waktu pengerjaan.</p>
+        </div>
+        <!-- 4. detail -->
+        <div class="wiz-step" data-step="4" hidden>
+          <h3>Detail pesanan</h3>
+          <div class="of-grid">
+            <fieldset class="fld full"><legend>Ukuran kertas</legend><div class="checks" id="ukuranPick"></div></fieldset>
+            <fieldset class="fld full"><legend>Format hasil</legend><div class="checks" id="formatPick"></div></fieldset>
+            <label class="fld full"><span>Wilayah yang dipetakan <em>*</em></span><input id="fWilayah" required placeholder="mis. Desa Pamboborang, Kec. Banggae, Kab. Majene"><small class="err" hidden>Wilayah wajib diisi.</small></label>
+            <label class="fld"><span>Nama <em>*</em></span><input id="fNama" autocomplete="name" required placeholder="Nama Anda"><small class="err" hidden>Nama wajib diisi.</small></label>
+            <label class="fld"><span>Instansi / keperluan</span><input id="fInstansi" placeholder="mis. Pemdes, KKN, tugas kuliah"></label>
+            <label class="fld full"><span>Catatan</span><textarea id="fCatatan" rows="3" placeholder="Tujuan peta, data yang Anda punya, warna yang diinginkan…"></textarea></label>
+          </div>
+        </div>
+        <!-- 5. kirim -->
+        <div class="wiz-step" data-step="5" hidden>
+          <h3>Periksa lalu kirim</h3>
+          <div class="rincian" id="rincian"></div>
+          <div class="of-preview">
+            <span class="lbl">Pesan WhatsApp</span>
+            <pre id="waPreview"></pre>
+          </div>
+          <div class="of-act">
+            <a class="btn btn-wa" id="kirimWA" href="https://wa.me/6287787894139" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>Kirim via WhatsApp</a>
+            <button type="button" class="btn btn-ghost" id="salinPesan"><svg><use href="#i-copy"/></svg>Salin pesan</button>
+          </div>
+          <p class="muted small">Pesan hanya dibuka di WhatsApp Anda sendiri. Bila WhatsApp tidak terbuka, salin pesan lalu kirim ke <span data-wa-tampil>0877-8789-4139</span>.</p>
+        </div>
+        <div class="wiz-nav">
+          <button type="button" class="btn btn-ghost" id="wizBack"><svg><use href="#i-left"/></svg>Kembali</button>
+          <button type="button" class="btn btn-primary" id="wizNext">Lanjut<svg><use href="#i-right"/></svg></button>
+        </div>
+      </form>
+
+      <aside class="wiz-sum" aria-label="Ringkasan pesanan">
+        <h3>Ringkasan pesanan</h3>
+        <div id="sumIsi"></div>
+        <div class="sum-total"><span>Estimasi total<small id="sumN"></small></span><b id="sumTotal">Rp 0</b></div>
+        <p class="sum-note" id="sumCatatan"></p>
+      </aside>
+    </div>
+
+    <div class="faq-wrap" data-reveal>
+      <h3>Pertanyaan umum</h3>
+      <div class="faq-grid" id="faqList"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-grid">
+    <div>
+      <img src="assets/img/logo/logo-ruang-peta-latar-gelap.png" alt="Logo Ruang Peta" class="foot-logo" width="140" height="140" loading="lazy">
+    </div>
+    <div>
+      <p class="foot-tag" data-edit="foot-tag">Jasa pembuatan peta profesional: tematik, kebencanaan, topografi, administrasi, teknik, citra, hingga peta interaktif dan ilustrasi.</p>
+      <p class="foot-wa"><svg><use href="#i-chat"/></svg> WhatsApp <a href="https://wa.me/6287787894139" target="_blank" rel="noopener" data-wa-langsung data-wa-tampil>0877-8789-4139</a></p>
+    </div>
+    <nav class="foot-nav" aria-label="Navigasi bawah">
+      <a href="#katalog">Menu Peta</a><a href="#layout">Layout</a><a href="#portofolio">Portofolio</a><a href="#pesan">Pesan</a>
+    </nav>
+  </div>
+  <div class="wrap foot-bot"><span>© 2026 Ruang Peta</span><span class="mono">3°31′ LS · 118°56′ BT</span></div>
+</footer>
+
+<!-- bilah pesanan melayang -->
+<div class="order-bar" id="orderBar" hidden>
+  <span><b id="obCount">0</b> peta · <span id="obTotal">Rp 0</span></span>
+  <a href="#pesan" class="btn btn-primary sm">Lanjut pesan <svg><use href="#i-arrow"/></svg></a>
+</div>
+<a class="wa-float" href="#pesan" aria-label="Pesan lewat WhatsApp" data-wa-cepat><svg><use href="#i-chat"/></svg></a>
+
+<!-- lightbox -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Pratinjau peta" hidden>
+  <div class="lb-top">
+    <p class="lb-cap" id="lbCap"></p>
+    <div class="lb-tools">
+      <button class="icon-btn" id="lbOut" aria-label="Perkecil"><svg><use href="#i-zoomout"/></svg></button>
+      <button class="icon-btn" id="lbIn" aria-label="Perbesar"><svg><use href="#i-zoomin"/></svg></button>
+      <button class="icon-btn" id="lbFit" aria-label="Pas layar"><svg><use href="#i-expand"/></svg></button>
+      <button class="icon-btn" id="lbClose" aria-label="Tutup"><svg><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>
+  <button class="lb-nav prev" id="lbPrev" aria-label="Sebelumnya"><svg><use href="#i-left"/></svg></button>
+  <button class="lb-nav next" id="lbNext" aria-label="Berikutnya"><svg><use href="#i-right"/></svg></button>
+  <div class="lb-bot"><button class="btn btn-primary sm" id="lbPesan"><svg><use href="#i-plus"/></svg>Pesan peta seperti ini</button><span class="muted small" id="lbHint">Gulir untuk zoom · seret untuk menggeser</span></div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<script src="assets/js/data.js" defer></script>
+<script src="assets/js/geo.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/kelola.js" defer></script>
+</body>
+</html>

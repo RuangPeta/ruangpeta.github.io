@@ -1,0 +1,7 @@
+# file kerja lokal (bukan bagian website)
+tools/daftar_publish.json
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.DS_Store

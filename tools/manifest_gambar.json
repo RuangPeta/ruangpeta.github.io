@@ -1,0 +1,362 @@
+{
+ "tematik": [
+  {
+   "file": "01-peta-kemiringan-lereng-pamboborang",
+   "asal": "01_Peta_Kemiringan_Lereng_Pamboborang",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "02-peta-tutupan-lahan-pamboborang",
+   "asal": "02_Peta_Tutupan_Lahan_Pamboborang",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "03-peta-sebaran-fasilitas-pamboborang",
+   "asal": "03_Peta_Sebaran_Fasilitas_Pamboborang",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "04-peta-rawan-longsor-pamboborang",
+   "asal": "04_Peta_Rawan_Longsor_Pamboborang",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "05-peta-rawan-banjir-pamboborang",
+   "asal": "05_Peta_Rawan_Banjir_Pamboborang",
+   "w": 1800,
+   "h": 1273
+  }
+ ],
+ "nontematik": [
+  {
+   "file": "01-peta-rupabumi-desa-pamboborang",
+   "asal": "01_Peta_Rupabumi_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "02-peta-topografi-desa-pamboborang",
+   "asal": "02_Peta_Topografi_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "03-peta-kontur-desa-pamboborang",
+   "asal": "03_Peta_Kontur_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "04-peta-relief-desa-pamboborang",
+   "asal": "04_Peta_Relief_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "05-peta-administrasi-desa-pamboborang",
+   "asal": "05_Peta_Administrasi_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "06-peta-lokasi-desa-pamboborang",
+   "asal": "06_Peta_Lokasi_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "07-peta-indeks-lembar-desa-pamboborang",
+   "asal": "07_Peta_Indeks_Lembar_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "08-peta-situasi-pusat-desa-pamboborang",
+   "asal": "08_Peta_Situasi_Pusat_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "09-peta-topografi-skala-besar-pusat-desa",
+   "asal": "09_Peta_Topografi_Skala_Besar_Pusat_Desa",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "10-rencana-tapak-lapangan-bola-tanete",
+   "asal": "10_Rencana_Tapak_Lapangan_Bola_Tanete",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "11-peta-trase-jalan-desa-pamboborang",
+   "asal": "11_Peta_Trase_Jalan_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "12-profil-memanjang-dan-melintang-trase-jalan-desa",
+   "asal": "12_Profil_Memanjang_dan_Melintang_Trase_Jalan_Desa",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "13-peta-bidang-tanah-persil-pusat-desa",
+   "asal": "13_Peta_Bidang_Tanah_(Persil)_Pusat_Desa",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "14-peta-dasar-pendaftaran-tanah-desa-pamboborang",
+   "asal": "14_Peta_Dasar_Pendaftaran_Tanah_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "15-peta-blok-pbb-desa-pamboborang",
+   "asal": "15_Peta_Blok_PBB_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "16-peta-batas-wilayah-desa-pamboborang",
+   "asal": "16_Peta_Batas_Wilayah_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "17-peta-citra-satelit-desa-pamboborang",
+   "asal": "17_Peta_Citra_Satelit_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "18-peta-citra-komposit-sentinel-2-desa-pamboborang",
+   "asal": "18_Peta_Citra_Komposit_Sentinel-2_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "19-peta-foto-udara-pusat-desa-pamboborang",
+   "asal": "19_Peta_Foto_Udara_Pusat_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "20-peta-model-elevasi-digital-desa-pamboborang",
+   "asal": "20_Peta_Model_Elevasi_Digital_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "21-peta-rute-kantor-kecamatan-banggae-kantor-desa-pamboborang",
+   "asal": "21_Peta_Rute_Kantor_Kecamatan_Banggae_-_Kantor_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "22-peta-navigasi-laut-perairan-majene",
+   "asal": "22_Peta_Navigasi_Laut_Perairan_Majene",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "23-peta-navigasi-udara-sekitar-majene",
+   "asal": "23_Peta_Navigasi_Udara_Sekitar_Majene",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "24-peta-jalur-pendakian-kantor-desa-puncak-pamboborang",
+   "asal": "24_Peta_Jalur_Pendakian_Kantor_Desa_-_Puncak_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "25-diagram-skematik-konektivitas-jalan-desa-pamboborang",
+   "asal": "25_Diagram_Skematik_Konektivitas_Jalan_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "26-peta-batimetri-perairan-majene",
+   "asal": "26_Peta_Batimetri_Perairan_Majene",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "27-peta-lingkungan-pantai-pamboborang-dan-sekitarnya",
+   "asal": "27_Peta_Lingkungan_Pantai_Pamboborang_dan_Sekitarnya",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "28-peta-lingkungan-laut-selat-makassar-bagian-selatan",
+   "asal": "28_Peta_Lingkungan_Laut_Selat_Makassar_Bagian_Selatan",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "29-peta-web-interaktif-desa-pamboborang",
+   "asal": "29_Peta_Web_Interaktif_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "30-storyboard-peta-cerita-desa-pamboborang",
+   "asal": "30_Storyboard_Peta_Cerita_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "31-peta-tiga-dimensi-desa-pamboborang",
+   "asal": "31_Peta_Tiga_Dimensi_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "32-atlas-desa-pamboborang-peta-indeks-halaman",
+   "asal": "32_Atlas_Desa_Pamboborang_-_Peta_Indeks_Halaman",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "33-peta-ilustrasi-desa-pamboborang",
+   "asal": "33_Peta_Ilustrasi_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "34-poster-peta-desa-pamboborang",
+   "asal": "34_Poster_Peta_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "35-peta-wisata-desa-pamboborang-dan-sekitarnya",
+   "asal": "35_Peta_Wisata_Desa_Pamboborang_dan_Sekitarnya",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "36-peta-isometrik-pusat-desa-pamboborang",
+   "asal": "36_Peta_Isometrik_Pusat_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "37-peta-sketsa-desa-pamboborang",
+   "asal": "37_Peta_Sketsa_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "38-peta-partisipatif-desa-pamboborang",
+   "asal": "38_Peta_Partisipatif_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  },
+  {
+   "file": "39-denah-kawasan-pusat-desa-pamboborang",
+   "asal": "39_Denah_Kawasan_Pusat_Desa_Pamboborang",
+   "w": 1800,
+   "h": 2546
+  }
+ ],
+ "layout": [
+  {
+   "file": "layout-0-peta-utama",
+   "asal": "Layout_0_Peta_Utama",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "layout-1-foto-atas-bawah-qr-ganda",
+   "asal": "Layout_1_Foto_Atas_Bawah_QR_Ganda",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "layout-2-foto-kiri-kanan-atas-bawah",
+   "asal": "Layout_2_Foto_Kiri_Kanan_Atas_Bawah",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "layout-3-lebar-penggunaan-lahan",
+   "asal": "Layout_3_Lebar_Penggunaan_Lahan",
+   "w": 1800,
+   "h": 900
+  },
+  {
+   "file": "layout-4-peta-digital-16-foto",
+   "asal": "Layout_4_Peta_Digital_16_Foto",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "layout-5-pita-judul-atas",
+   "asal": "Layout_5_Pita_Judul_Atas",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "layout-6-foto-kiri-kanan",
+   "asal": "Layout_6_Foto_Kiri_Kanan",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "layout-7-tiga-panel-jejak-kkn",
+   "asal": "Layout_7_Tiga_Panel_Jejak_KKN",
+   "w": 1800,
+   "h": 955
+  },
+  {
+   "file": "layout-8-peta-tegak-foto-atas-bawah",
+   "asal": "Layout_8_Peta_Tegak_Foto_Atas_Bawah",
+   "w": 1800,
+   "h": 1418
+  }
+ ],
+ "estetik": [
+  {
+   "file": "estetik-1-modern-gelap",
+   "asal": "Estetik_1_Modern_Gelap",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "estetik-2-elegan-klasik",
+   "asal": "Estetik_2_Elegan_Klasik",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "file": "estetik-3-infografis-bersih",
+   "asal": "Estetik_3_Infografis_Bersih",
+   "w": 1800,
+   "h": 1273
+  }
+ ],
+ "rapi": [
+  {
+   "file": "peta-desa-pamboborang-rapi",
+   "asal": "Peta_Desa_Pamboborang_Rapi",
+   "w": 1800,
+   "h": 1273
+  }
+ ],
+ "administrasi": [
+  {
+   "file": "peta-administrasi-desa-pamboborang",
+   "asal": "Peta_Administrasi_Desa_Pamboborang",
+   "w": 1800,
+   "h": 1273
+  }
+ ]
+}
