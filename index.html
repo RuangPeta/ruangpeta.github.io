@@ -13,7 +13,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/img/logo/simbol-ruang-peta-hitam.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/kelola.css">
@@ -108,16 +108,16 @@
     </a>
     <nav class="main-nav" id="menu" aria-label="Navigasi utama">
       <a href="#layanan">Layanan</a>
-      <a href="#katalog">Menu Peta</a>
+      <a href="#katalog">Menu peta</a>
       <a href="#layout">Layout</a>
-      <a href="#peta-hidup">Peta Interaktif</a>
+      <a href="#peta-hidup">Peta interaktif</a>
       <a href="#portofolio">Portofolio</a>
       <a href="#proses">Proses</a>
       <a href="#pesan">Pesan</a>
     </nav>
     <div class="nav-act">
       <button type="button" class="icon-btn cart-btn" data-buka-pesan aria-label="Buka pesanan (0 peta)" title="Pesanan saya"><svg><use href="#i-cart"/></svg><span class="cart-n" id="cartN" hidden>0</span></button>
-      <a class="btn btn-wa sm hide-sm" href="#pesan" data-wa-cepat><svg><use href="#i-chat"/></svg>Konsultasi WA</a>
+      <a class="btn btn-ghost sm hide-sm" href="#pesan" data-wa-cepat><svg class="ic-wa"><use href="#i-chat"/></svg>Konsultasi WA</a>
       <button class="icon-btn show-sm" id="btnMenu" aria-label="Buka menu" aria-controls="menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
     </div>
   </div>
@@ -130,24 +130,24 @@
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow" data-reveal><span class="dot"></span><span data-edit="hero-eyebrow">Jasa Pembuatan Peta Profesional</span></p>
-      <h1 data-reveal style="--i:1"><span data-edit="hero-h1a">Peta yang rapi, jelas,</span> <em data-edit="hero-h1b">dan hidup.</em></h1>
+      <p class="eyebrow" data-reveal><span data-edit="hero-eyebrow">Jasa pembuatan peta profesional</span></p>
+      <h1 data-reveal style="--i:1"><span data-edit="hero-h1a">Peta yang rapi, jelas,</span> <em data-edit="hero-h1b">dan hidup</em></h1>
       <p class="lead" data-reveal style="--i:2" data-edit="hero-lead">Dari peta tematik, peta rawan bencana, topografi, administrasi, sampai peta interaktif dan ilustrasi. Anda pilih jenis peta dan layout-nya, kami kerjakan sesuai kaidah kartografi.</p>
       <div class="hero-cta" data-reveal style="--i:3">
-        <button type="button" class="btn btn-primary" data-buka-pesan><svg><use href="#i-cart"/></svg>Pesan Peta Sekarang</button>
-        <a href="#katalog" class="btn btn-ghost">Lihat Menu Peta <svg><use href="#i-arrow"/></svg></a>
+        <button type="button" class="btn btn-primary" data-buka-pesan><svg><use href="#i-cart"/></svg>Pesan peta</button>
+        <a href="#katalog" class="btn btn-ghost">Lihat menu peta <svg><use href="#i-arrow"/></svg></a>
       </div>
       <ul class="hero-stats" data-reveal style="--i:4">
-        <li><b data-count="56">0</b><span>jenis peta</span></li>
-        <li><b data-count="14">0</b><span>pilihan layout</span></li>
-        <li><b data-count="58">0</b><span>contoh karya</span></li>
+        <li><b data-count>56</b><span>jenis peta</span></li>
+        <li><b data-count>14</b><span>pilihan layout</span></li>
+        <li><b data-count>58</b><span>contoh karya</span></li>
       </ul>
     </div>
 
     <figure class="living-map" id="livingMap" data-reveal style="--i:2" aria-label="Peta kontur Provinsi Sulawesi Barat yang bergerak">
       <div class="lm-top">
         <span class="lm-title"><svg><use href="#i-compass"/></svg> Provinsi Sulawesi Barat</span>
-        <span class="lm-live"><i></i>peta hidup</span>
+        <span class="lm-live"><i></i>Peta hidup</span>
       </div>
       <div class="lm-stage">
         <svg id="heroSvg" role="img" aria-label="Kontur, sungai, batas kabupaten, dan ibu kota kabupaten Provinsi Sulawesi Barat"></svg>
@@ -160,16 +160,13 @@
       <p class="lm-src" id="lmSrc"></p>
     </figure>
   </div>
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track" id="ticker"></div>
-  </div>
 </section>
 
 <!-- ======================= LAYANAN ======================= -->
 <section class="sec" id="layanan">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <p class="eyebrow"><span class="dot"></span>Layanan</p>
+      <p class="eyebrow">Layanan</p>
       <h2 data-edit="layanan-h2">Satu tempat untuk semua kebutuhan peta</h2>
       <p class="sec-lead" data-edit="layanan-lead">Sebelas kelompok layanan. Klik salah satu untuk langsung melihat menu petanya.</p>
     </div>
@@ -182,7 +179,7 @@
   <div class="wrap">
     <div class="sec-head split" data-reveal>
       <div>
-        <p class="eyebrow"><span class="dot"></span>Menu Peta</p>
+        <p class="eyebrow">Menu peta</p>
         <h2 data-edit="katalog-h2">Pilih peta yang ingin dibuat</h2>
         <p class="sec-lead" data-edit="katalog-lead">Tandai satu atau beberapa jenis peta. Pilihan Anda otomatis masuk ke formulir pesanan.</p>
       </div>
@@ -202,7 +199,7 @@
 <section class="sec" id="layout">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <p class="eyebrow"><span class="dot"></span>Pilihan Layout</p>
+      <p class="eyebrow">Pilihan layout</p>
       <h2 data-edit="layout-h2">Mau tampilan petanya seperti apa?</h2>
       <p class="sec-lead" data-edit="layout-lead">Pilih dari layout yang sudah jadi, atau rancang sendiri susunannya di bawah.</p>
     </div>
@@ -285,18 +282,18 @@
 <section class="sec sec-tint" id="peta-hidup">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <p class="eyebrow"><span class="dot"></span>Peta Interaktif</p>
+      <p class="eyebrow">Peta interaktif</p>
       <h2 data-edit="webmap-h2">Peta yang bisa digeser, diperbesar, dan diklik</h2>
       <p class="sec-lead" data-edit="webmap-lead">Contoh peta web dari data analisis kami. Ganti tema di bawah, klik titik fasilitas untuk melihat namanya.</p>
     </div>
     <div class="webmap" data-reveal>
       <div class="wm-side">
         <div class="wm-tabs" role="tablist" aria-label="Tema peta">
-          <button role="tab" data-tema="longsor" aria-selected="true"><i style="--c:#E4826B"></i>Rawan Longsor</button>
-          <button role="tab" data-tema="banjir" aria-selected="false"><i style="--c:#3F7FBF"></i>Rawan Banjir</button>
-          <button role="tab" data-tema="lereng" aria-selected="false"><i style="--c:#F4B887"></i>Kemiringan Lereng</button>
-          <button role="tab" data-tema="tutupan" aria-selected="false"><i style="--c:#93C78D"></i>Tutupan Lahan</button>
-          <button role="tab" data-tema="fasilitas" aria-selected="false"><i style="--c:#2E9A6B"></i>Fasilitas Umum</button>
+          <button role="tab" data-tema="longsor" aria-selected="true"><i style="--c:#E4826B"></i>Rawan longsor</button>
+          <button role="tab" data-tema="banjir" aria-selected="false"><i style="--c:#3F7FBF"></i>Rawan banjir</button>
+          <button role="tab" data-tema="lereng" aria-selected="false"><i style="--c:#F4B887"></i>Kemiringan lereng</button>
+          <button role="tab" data-tema="tutupan" aria-selected="false"><i style="--c:#93C78D"></i>Tutupan lahan</button>
+          <button role="tab" data-tema="fasilitas" aria-selected="false"><i style="--c:#2E9A6B"></i>Fasilitas umum</button>
         </div>
         <div class="wm-legend" id="wmLegend" aria-live="polite"></div>
         <div class="wm-base">
@@ -318,13 +315,13 @@
   <div class="wrap">
     <div class="sec-head split" data-reveal>
       <div>
-        <p class="eyebrow"><span class="dot"></span>Portofolio</p>
+        <p class="eyebrow">Portofolio</p>
         <h2 data-edit="porto-h2">Hasil kerja kami</h2>
         <p class="sec-lead" data-edit="porto-lead">Klik gambar untuk membuka, lalu gulir atau seret untuk melihat detail peta.</p>
       </div>
       <div class="chips" id="filterPorto" role="tablist" aria-label="Filter portofolio">
         <button role="tab" data-g="semua" aria-selected="true">Semua</button>
-        <button role="tab" data-g="tematik" aria-selected="false">Tematik &amp; Bencana</button>
+        <button role="tab" data-g="tematik" aria-selected="false">Tematik &amp; bencana</button>
         <button role="tab" data-g="nontematik" aria-selected="false">Non-tematik</button>
         <button role="tab" data-g="layout" aria-selected="false">Layout</button>
       </div>
@@ -338,15 +335,15 @@
 <section class="sec sec-tint" id="proses">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <p class="eyebrow"><span class="dot"></span>Proses Kerja</p>
+      <p class="eyebrow">Proses kerja</p>
       <h2 data-edit="proses-h2">Dari obrolan sampai peta siap cetak</h2>
     </div>
     <ol class="steps" id="steps">
       <li data-reveal style="--i:0"><span class="st-no">01</span><h3 data-edit="proses-01-j">Konsultasi</h3><p data-edit="proses-01-p">Ceritakan kebutuhan lewat WhatsApp: jenis peta, wilayah, tujuan, dan tenggat.</p></li>
       <li data-reveal style="--i:1"><span class="st-no">02</span><h3 data-edit="proses-02-j">Data</h3><p data-edit="proses-02-p">Kami siapkan data resmi (BIG, DEMNAS, BPS, OSM, citra satelit) atau memakai data dari Anda.</p></li>
       <li data-reveal style="--i:2"><span class="st-no">03</span><h3 data-edit="proses-03-j">Pengolahan</h3><p data-edit="proses-03-p">Analisis dan digitasi di QGIS/ArcGIS: overlay, klasifikasi, kontur, pembobotan.</p></li>
-      <li data-reveal style="--i:3"><span class="st-no">04</span><h3 data-edit="proses-04-j">Layout &amp; Revisi</h3><p data-edit="proses-04-p">Tata letak sesuai pilihan Anda, lalu draf dikirim untuk dicek dan direvisi.</p></li>
-      <li data-reveal style="--i:4"><span class="st-no">05</span><h3 data-edit="proses-05-j">Serah Terima</h3><p data-edit="proses-05-p">File akhir PDF/PNG resolusi tinggi, data SHP/GeoPackage bila diperlukan.</p></li>
+      <li data-reveal style="--i:3"><span class="st-no">04</span><h3 data-edit="proses-04-j">Layout &amp; revisi</h3><p data-edit="proses-04-p">Tata letak sesuai pilihan Anda, lalu draf dikirim untuk dicek dan direvisi.</p></li>
+      <li data-reveal style="--i:4"><span class="st-no">05</span><h3 data-edit="proses-05-j">Serah terima</h3><p data-edit="proses-05-p">File akhir PDF/PNG resolusi tinggi, data SHP/GeoPackage bila diperlukan.</p></li>
     </ol>
     <div class="trust" data-reveal>
       <div><svg><use href="#i-compass"/></svg><b data-edit="unggul-1-j">Kaidah kartografi</b><span data-edit="unggul-1-p">Judul, skala, arah utara, legenda, grid koordinat, inset, dan sumber data.</span></div>
@@ -361,7 +358,7 @@
 <section class="sec" id="pesan">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <p class="eyebrow"><span class="dot"></span>Pemesanan</p>
+      <p class="eyebrow">Pemesanan</p>
       <h2 data-edit="pesan-h2">Cara memesan peta</h2>
       <p class="sec-lead" data-edit="pesan-lead">Empat langkah singkat, tanpa perlu membuat akun. Di akhir, pesanan Anda terkirim lewat WhatsApp lengkap dengan estimasi harga.</p>
     </div>
@@ -401,7 +398,7 @@
       <p class="foot-wa"><svg><use href="#i-chat"/></svg> WhatsApp <a href="https://wa.me/6287787894139" target="_blank" rel="noopener" data-wa-langsung data-wa-tampil>0877-8789-4139</a></p>
     </div>
     <nav class="foot-nav" aria-label="Navigasi bawah">
-      <a href="#katalog">Menu Peta</a><a href="#layout">Layout</a><a href="#portofolio">Portofolio</a><a href="#pesan">Pesan</a>
+      <a href="#katalog">Menu peta</a><a href="#layout">Layout</a><a href="#portofolio">Portofolio</a><a href="#pesan">Pesan</a>
     </nav>
   </div>
   <div class="wrap foot-bot"><span>© 2026 Ruang Peta</span><span class="mono">3°31′ LS · 118°56′ BT</span></div>

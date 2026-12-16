@@ -137,39 +137,12 @@
   $$('main section[id]').forEach((s) => navIO.observe(s));
 
   /* ------------------------------------------------------------------ angka hero */
-  let angkaSelesai = false;
   const angkaHero = () => [katalogTampil().length, layoutTampil().length, portoTampil().length];
   function renderAngka() {
     const n = angkaHero();
-    $$('[data-count]').forEach((el, i) => { el.dataset.count = n[i]; if (angkaSelesai) el.textContent = n[i]; });
+    $$('[data-count]').forEach((el, i) => { el.textContent = n[i]; });
   }
   renderAngka();
-  const countIO = new IntersectionObserver((ents) => {
-    ents.forEach((e) => {
-      if (!e.isIntersecting) return;
-      countIO.unobserve(e.target);
-      const el = e.target, n = +el.dataset.count;
-      const selesai = () => { angkaSelesai = true; el.textContent = el.dataset.count; };
-      if (tenang()) { selesai(); return; }
-      const dur = 1400 * pengali(), t0 = performance.now();
-      const step = (t) => {
-        const p = Math.min(1, (t - t0) / dur);
-        el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-      setTimeout(selesai, dur + 150);
-    });
-  });
-  $$('[data-count]').forEach((el) => countIO.observe(el));
-
-  /* ------------------------------------------------------------------ ticker */
-  function renderTicker() {
-    const nama = [];
-    katTampil().forEach((k) => katalogTampil().filter((x) => x.kat === k.id).slice(0, 3).forEach((x) => nama.push(x.nama)));
-    const isi = nama.map((n) => `<span>${esc(n)}</span>`).join('');
-    $('#ticker').innerHTML = isi + isi;
-  }
 
   /* ------------------------------------------------------------------ peta hidup (hero): Provinsi Sulawesi Barat */
   const WARNA_FAS = {
@@ -215,7 +188,7 @@
     });
     svg.innerHTML = s;
 
-    const stage = $('.lm-stage'), tip = $('#lmTip'), coord = $('#lmCoord'), fig = $('#livingMap');
+    const stage = $('.lm-stage'), tip = $('#lmTip'), coord = $('#lmCoord');
     const [lon0, lat0] = H.lonlat.kiri_atas, [lon1, lat1] = H.lonlat.kanan_bawah;
     const dms = (v, pos, neg) => {
       const a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60), sec = Math.round(((a - d) * 60 - m) * 60);
@@ -238,13 +211,8 @@
         tip.style.top = `${e.clientY - sr.top - 6}px`;
         tip.hidden = false;
       } else tip.hidden = true;
-      if (!tenang()) {
-        const r = fig.getBoundingClientRect();
-        fig.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 5 * pengali()}deg`);
-        fig.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - 0.5) * 5 * pengali()}deg`);
-      }
     });
-    stage.addEventListener('pointerleave', () => { fig.style.setProperty('--rx', '0deg'); fig.style.setProperty('--ry', '0deg'); tip.hidden = true; });
+    stage.addEventListener('pointerleave', () => { tip.hidden = true; });
     svg.addEventListener('focusin', (e) => {
       const g = e.target.closest('.k-poi');
       if (!g) return;
@@ -1300,7 +1268,6 @@
     renderTeks();
     renderKontak();
     renderAngka();
-    renderTicker();
     renderLayanan();
     renderChips();
     renderKatalog();
