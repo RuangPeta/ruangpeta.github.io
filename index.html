@@ -88,6 +88,9 @@
     <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 17v4M17 19h4"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L22 8H6.2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
   </defs>
 </svg>
@@ -113,7 +116,8 @@
       <a href="#pesan">Pesan</a>
     </nav>
     <div class="nav-act">
-      <a class="btn btn-wa sm hide-sm" href="#pesan" data-wa-cepat><svg><use href="#i-chat"/></svg>Pesan via WA</a>
+      <button type="button" class="icon-btn cart-btn" data-buka-pesan aria-label="Buka pesanan (0 peta)" title="Pesanan saya"><svg><use href="#i-cart"/></svg><span class="cart-n" id="cartN" hidden>0</span></button>
+      <a class="btn btn-wa sm hide-sm" href="#pesan" data-wa-cepat><svg><use href="#i-chat"/></svg>Konsultasi WA</a>
       <button class="icon-btn show-sm" id="btnMenu" aria-label="Buka menu" aria-controls="menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
     </div>
   </div>
@@ -130,8 +134,8 @@
       <h1 data-reveal style="--i:1"><span data-edit="hero-h1a">Peta yang rapi, jelas,</span> <em data-edit="hero-h1b">dan hidup.</em></h1>
       <p class="lead" data-reveal style="--i:2" data-edit="hero-lead">Dari peta tematik, peta rawan bencana, topografi, administrasi, sampai peta interaktif dan ilustrasi. Anda pilih jenis peta dan layout-nya, kami kerjakan sesuai kaidah kartografi.</p>
       <div class="hero-cta" data-reveal style="--i:3">
-        <a href="#katalog" class="btn btn-primary">Pilih Jenis Peta <svg><use href="#i-arrow"/></svg></a>
-        <a href="#pesan" class="btn btn-ghost" data-wa-cepat><svg><use href="#i-chat"/></svg>Konsultasi Gratis</a>
+        <button type="button" class="btn btn-primary" data-buka-pesan><svg><use href="#i-cart"/></svg>Pesan Peta Sekarang</button>
+        <a href="#katalog" class="btn btn-ghost">Lihat Menu Peta <svg><use href="#i-arrow"/></svg></a>
       </div>
       <ul class="hero-stats" data-reveal style="--i:4">
         <li><b data-count="56">0</b><span>jenis peta</span></li>
@@ -140,19 +144,20 @@
       </ul>
     </div>
 
-    <figure class="living-map" id="livingMap" data-reveal style="--i:2" aria-label="Peta kontur Desa Pamboborang yang bergerak">
+    <figure class="living-map" id="livingMap" data-reveal style="--i:2" aria-label="Peta kontur Provinsi Sulawesi Barat yang bergerak">
       <div class="lm-top">
-        <span class="lm-title"><svg><use href="#i-compass"/></svg> Desa Pamboborang · Majene</span>
+        <span class="lm-title"><svg><use href="#i-compass"/></svg> Provinsi Sulawesi Barat</span>
         <span class="lm-live"><i></i>peta hidup</span>
       </div>
       <div class="lm-stage">
-        <svg id="heroSvg" role="img" aria-label="Kontur, sungai, batas desa, dan titik fasilitas Desa Pamboborang"></svg>
+        <svg id="heroSvg" role="img" aria-label="Kontur, sungai, batas kabupaten, dan ibu kota kabupaten Provinsi Sulawesi Barat"></svg>
         <div class="lm-tip" id="lmTip" hidden></div>
       </div>
       <figcaption class="lm-foot">
-        <span class="mono" id="lmCoord">3°31′ LS · 118°56′ BT</span>
-        <span class="lm-scale"><i></i><span id="lmScale">500 m</span></span>
+        <span class="mono" id="lmCoord">2°15′ LS · 119°06′ BT</span>
+        <span class="lm-scale"><i></i><span id="lmScale">50 km</span></span>
       </figcaption>
+      <p class="lm-src" id="lmSrc"></p>
     </figure>
   </div>
   <div class="ticker" aria-hidden="true">
@@ -355,97 +360,27 @@
 <!-- ======================= PESAN ======================= -->
 <section class="sec" id="pesan">
   <div class="wrap">
-    <div class="sec-head split" data-reveal>
-      <div>
-        <p class="eyebrow"><span class="dot"></span>Pemesanan</p>
-        <h2 data-edit="pesan-h2">Pesan peta dalam 5 langkah</h2>
-        <p class="sec-lead" data-edit="pesan-lead">Pilih peta, pilih layout, tentukan kapan dibutuhkan, lengkapi detail, lalu kirim lewat WhatsApp. Estimasi harga langsung terhitung.</p>
+    <div class="sec-head" data-reveal>
+      <p class="eyebrow"><span class="dot"></span>Pemesanan</p>
+      <h2 data-edit="pesan-h2">Cara memesan peta</h2>
+      <p class="sec-lead" data-edit="pesan-lead">Empat langkah singkat, tanpa perlu membuat akun. Di akhir, pesanan Anda terkirim lewat WhatsApp lengkap dengan estimasi harga.</p>
+    </div>
+    <ol class="cara" data-reveal>
+      <li><span class="cara-no">1</span><svg><use href="#i-layers"/></svg><b data-edit="cara-1-j">Pilih peta</b><p data-edit="cara-1-p">Tambahkan jenis peta yang dibutuhkan. Belum yakin? Kami bantu pilihkan.</p></li>
+      <li><span class="cara-no">2</span><svg><use href="#i-grid"/></svg><b data-edit="cara-2-j">Pilih layout</b><p data-edit="cara-2-p">Serahkan ke kami, pilih dari contoh, atau rancang sendiri.</p></li>
+      <li><span class="cara-no">3</span><svg><use href="#i-calendar"/></svg><b data-edit="cara-3-j">Tentukan waktu</b><p data-edit="cara-3-p">Pilih kapan peta dibutuhkan; paket pengerjaan menyesuaikan.</p></li>
+      <li><span class="cara-no">4</span><svg><use href="#i-chat"/></svg><b data-edit="cara-4-j">Kirim via WhatsApp</b><p data-edit="cara-4-p">Isi nama dan wilayah, periksa harga, lalu kirim.</p></li>
+    </ol>
+    <div class="cara-cta" data-reveal>
+      <div class="cara-status">
+        <p id="pesanStatus">Belum ada peta di pesanan Anda.</p>
+        <button type="button" class="btn btn-primary lg" data-buka-pesan id="btnMulai"><svg><use href="#i-cart"/></svg>Mulai pesan</button>
       </div>
       <a class="wa-card" href="https://wa.me/6287787894139" target="_blank" rel="noopener" data-wa-langsung>
         <span class="wa-ic"><svg><use href="#i-chat"/></svg></span>
-        <span><small>WhatsApp Ruang Peta</small><b data-wa-tampil>0877-8789-4139</b></span>
+        <span><small>Lebih suka ngobrol dulu?</small><b data-wa-tampil>0877-8789-4139</b></span>
         <svg class="wa-go"><use href="#i-arrow"/></svg>
       </a>
-    </div>
-
-    <ol class="stepper" id="stepper" aria-label="Langkah pemesanan">
-      <li><button type="button" data-ke="1"><i>1</i><span>Peta</span></button></li>
-      <li><button type="button" data-ke="2"><i>2</i><span>Layout</span></button></li>
-      <li><button type="button" data-ke="3"><i>3</i><span>Waktu</span></button></li>
-      <li><button type="button" data-ke="4"><i>4</i><span>Detail</span></button></li>
-      <li><button type="button" data-ke="5"><i>5</i><span>Kirim</span></button></li>
-    </ol>
-
-    <div class="wiz">
-      <form class="wiz-main" id="orderForm" novalidate>
-        <!-- 1. peta -->
-        <div class="wiz-step" data-step="1">
-          <h3>Peta apa yang Anda butuhkan?</h3>
-          <p class="muted">Tambahkan satu atau beberapa jenis peta. Atur jumlahnya bila butuh untuk beberapa wilayah.</p>
-          <div class="cart" id="cart" aria-live="polite"></div>
-          <p class="err" id="err1" hidden>Pilih minimal satu jenis peta.</p>
-          <div class="picker">
-            <div class="picker-head">
-              <label class="search sm"><svg><use href="#i-search"/></svg><input type="search" id="pickCari" placeholder="Cari jenis peta…" aria-label="Cari jenis peta untuk ditambahkan"></label>
-              <select id="pickKat" aria-label="Kelompok peta"></select>
-            </div>
-            <div class="picker-list" id="pickList"></div>
-          </div>
-        </div>
-        <!-- 2. layout -->
-        <div class="wiz-step" data-step="2" hidden>
-          <h3>Layout peta seperti apa?</h3>
-          <p class="muted">Klik untuk memilih. Gambar bisa diperbesar di bagian <a href="#layout" class="link">Pilihan Layout</a>.</p>
-          <div class="opt-grid lay-pick" id="layPick" role="radiogroup" aria-label="Pilih layout"></div>
-          <p class="err" id="err2" hidden>Pilih salah satu layout, atau pilih “Serahkan ke Ruang Peta”.</p>
-        </div>
-        <!-- 3. waktu -->
-        <div class="wiz-step" data-step="3" hidden>
-          <h3>Kapan peta dibutuhkan?</h3>
-          <p class="muted">Pilih tanggal; paket pengerjaan yang sesuai dipilihkan otomatis dan bisa Anda ganti.</p>
-          <label class="fld date-fld"><span>Tanggal peta dibutuhkan <em>*</em></span><input type="date" id="fTanggal"></label>
-          <p class="hint" id="tglInfo" aria-live="polite"></p>
-          <div class="opt-grid tier" id="tierPick" role="radiogroup" aria-label="Paket waktu pengerjaan"></div>
-          <p class="err" id="err3" hidden>Isi tanggal dan pilih paket waktu pengerjaan.</p>
-        </div>
-        <!-- 4. detail -->
-        <div class="wiz-step" data-step="4" hidden>
-          <h3>Detail pesanan</h3>
-          <div class="of-grid">
-            <fieldset class="fld full"><legend>Ukuran kertas</legend><div class="checks" id="ukuranPick"></div></fieldset>
-            <fieldset class="fld full"><legend>Format hasil</legend><div class="checks" id="formatPick"></div></fieldset>
-            <label class="fld full"><span>Wilayah yang dipetakan <em>*</em></span><input id="fWilayah" required placeholder="mis. Desa Pamboborang, Kec. Banggae, Kab. Majene"><small class="err" hidden>Wilayah wajib diisi.</small></label>
-            <label class="fld"><span>Nama <em>*</em></span><input id="fNama" autocomplete="name" required placeholder="Nama Anda"><small class="err" hidden>Nama wajib diisi.</small></label>
-            <label class="fld"><span>Instansi / keperluan</span><input id="fInstansi" placeholder="mis. Pemdes, KKN, tugas kuliah"></label>
-            <label class="fld full"><span>Catatan</span><textarea id="fCatatan" rows="3" placeholder="Tujuan peta, data yang Anda punya, warna yang diinginkan…"></textarea></label>
-          </div>
-        </div>
-        <!-- 5. kirim -->
-        <div class="wiz-step" data-step="5" hidden>
-          <h3>Periksa lalu kirim</h3>
-          <div class="rincian" id="rincian"></div>
-          <div class="of-preview">
-            <span class="lbl">Pesan WhatsApp</span>
-            <pre id="waPreview"></pre>
-          </div>
-          <div class="of-act">
-            <a class="btn btn-wa" id="kirimWA" href="https://wa.me/6287787894139" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>Kirim via WhatsApp</a>
-            <button type="button" class="btn btn-ghost" id="salinPesan"><svg><use href="#i-copy"/></svg>Salin pesan</button>
-          </div>
-          <p class="muted small">Pesan hanya dibuka di WhatsApp Anda sendiri. Bila WhatsApp tidak terbuka, salin pesan lalu kirim ke <span data-wa-tampil>0877-8789-4139</span>.</p>
-        </div>
-        <div class="wiz-nav">
-          <button type="button" class="btn btn-ghost" id="wizBack"><svg><use href="#i-left"/></svg>Kembali</button>
-          <button type="button" class="btn btn-primary" id="wizNext">Lanjut<svg><use href="#i-right"/></svg></button>
-        </div>
-      </form>
-
-      <aside class="wiz-sum" aria-label="Ringkasan pesanan">
-        <h3>Ringkasan pesanan</h3>
-        <div id="sumIsi"></div>
-        <div class="sum-total"><span>Estimasi total<small id="sumN"></small></span><b id="sumTotal">Rp 0</b></div>
-        <p class="sum-note" id="sumCatatan"></p>
-      </aside>
     </div>
 
     <div class="faq-wrap" data-reveal>
@@ -474,10 +409,139 @@
 
 <!-- bilah pesanan melayang -->
 <div class="order-bar" id="orderBar" hidden>
+  <svg class="ob-ic"><use href="#i-cart"/></svg>
   <span><b id="obCount">0</b> peta · <span id="obTotal">Rp 0</span></span>
-  <a href="#pesan" class="btn btn-primary sm">Lanjut pesan <svg><use href="#i-arrow"/></svg></a>
+  <button type="button" class="btn btn-primary sm" data-buka-pesan>Lanjutkan pesanan <svg><use href="#i-arrow"/></svg></button>
 </div>
 <a class="wa-float" href="#pesan" aria-label="Pesan lewat WhatsApp" data-wa-cepat><svg><use href="#i-chat"/></svg></a>
+
+<!-- lembar pemesanan -->
+<div class="co" id="checkout" hidden>
+  <div class="co-box" role="dialog" aria-modal="true" aria-labelledby="coJudul">
+    <header class="co-head">
+      <div class="co-title">
+        <p class="co-step" id="coStep">Langkah 1 dari 4</p>
+        <h2 id="coJudul">Pilih peta</h2>
+      </div>
+      <button type="button" class="icon-btn" id="coTutup" aria-label="Tutup pemesanan (isian tetap tersimpan)"><svg><use href="#i-x"/></svg></button>
+      <ol class="co-dots" id="coDots" aria-label="Langkah pemesanan">
+        <li><button type="button" data-ke="1"><i>1</i>Peta</button></li>
+        <li><button type="button" data-ke="2"><i>2</i>Layout</button></li>
+        <li><button type="button" data-ke="3"><i>3</i>Waktu</button></li>
+        <li><button type="button" data-ke="4"><i>4</i>Kirim</button></li>
+      </ol>
+    </header>
+    <div class="co-main">
+      <form class="co-body" id="orderForm" novalidate>
+        <!-- 1. peta -->
+        <section class="co-pane" data-step="1">
+          <p class="co-lead">Pilih satu atau beberapa jenis peta. Harga yang tertera adalah <b>harga mulai per peta</b>.</p>
+          <p class="co-err" id="err1" role="alert" hidden>Pilih minimal satu jenis peta, atau centang “Belum yakin” di bawah.</p>
+          <div class="co-blok">
+            <h3>Pesanan Anda</h3>
+            <div class="cart" id="cart" aria-live="polite"></div>
+          </div>
+          <div class="co-blok">
+            <h3>Tambah jenis peta</h3>
+            <label class="search sm"><svg><use href="#i-search"/></svg><input type="search" id="pickCari" placeholder="Cari: longsor, kontur, administrasi…" aria-label="Cari jenis peta"></label>
+            <div class="chips sm" id="pickKat" role="tablist" aria-label="Kelompok peta"></div>
+            <div class="picker-list" id="pickList"></div>
+          </div>
+          <label class="co-bantu"><input type="checkbox" id="fBantu"><span><b>Belum yakin peta apa yang dibutuhkan?</b> Centang ini, kami bantu pilihkan lewat WhatsApp.</span></label>
+        </section>
+        <!-- 2. layout -->
+        <section class="co-pane" data-step="2" hidden>
+          <p class="co-lead">Pilih salah satu. Kalau ragu, biarkan <b>Serahkan ke Ruang Peta</b>.</p>
+          <p class="co-err" id="err2" role="alert" hidden>Pilih salah satu contoh layout, atau ganti ke “Serahkan ke Ruang Peta”.</p>
+          <div class="co-tiga" id="layMode" role="radiogroup" aria-label="Cara memilih layout"></div>
+          <div class="co-blok" id="layContoh" hidden>
+            <h3>Pilih contoh layout</h3>
+            <div class="opt-grid lay-pick" id="layPick" role="radiogroup" aria-label="Contoh layout"></div>
+          </div>
+          <div class="co-blok" id="layKustom" hidden>
+            <h3>Rancang layout Anda</h3>
+            <div class="mini-builder">
+              <div class="mb-ctrl">
+                <div class="field"><span class="lbl">Orientasi</span><div class="seg" data-b="orientasi"><button type="button" data-v="lanskap">Lanskap</button><button type="button" data-v="potret">Potret</button></div></div>
+                <div class="field"><span class="lbl">Panel informasi</span><div class="seg" data-b="panel"><button type="button" data-v="kanan">Kanan</button><button type="button" data-v="kiri">Kiri</button><button type="button" data-v="bawah">Bawah</button></div></div>
+                <div class="field"><span class="lbl">Foto lokasi</span><div class="seg" data-b="foto"><button type="button" data-v="tanpa">Tanpa</button><button type="button" data-v="atas-bawah">Atas-bawah</button><button type="button" data-v="kiri-kanan">Kiri-kanan</button><button type="button" data-v="keliling">Keliling</button></div></div>
+                <div class="field"><span class="lbl">Gaya</span><div class="seg" data-b="gaya"><button type="button" data-v="klasik">Klasik</button><button type="button" data-v="gelap">Gelap</button><button type="button" data-v="infografis">Infografis</button></div></div>
+                <div class="toggles">
+                  <label class="tg"><input type="checkbox" data-b="judulAtas"><span></span>Pita judul</label>
+                  <label class="tg"><input type="checkbox" data-b="inset"><span></span>Peta inset</label>
+                  <label class="tg"><input type="checkbox" data-b="qr"><span></span>Kode QR</label>
+                  <label class="tg"><input type="checkbox" data-b="logo"><span></span>Logo instansi</label>
+                </div>
+              </div>
+              <div class="mb-prev" id="miniPaper"></div>
+            </div>
+          </div>
+        </section>
+        <!-- 3. waktu -->
+        <section class="co-pane" data-step="3" hidden>
+          <p class="co-lead">Kapan peta harus sudah jadi? Pilih salah satu, paket pengerjaan menyesuaikan otomatis.</p>
+          <p class="co-err" id="err3" role="alert" hidden>Pilih kapan peta dibutuhkan (atau “Tidak buru-buru”).</p>
+          <div class="co-quick" id="tglCepat" role="radiogroup" aria-label="Pilihan cepat waktu"></div>
+          <label class="fld date-fld"><span>Atau pilih tanggal sendiri</span><input type="date" id="fTanggal"></label>
+          <p class="hint" id="tglInfo" aria-live="polite"></p>
+          <div class="co-blok">
+            <h3>Paket pengerjaan <small>dipilih otomatis, boleh diganti</small></h3>
+            <div class="opt-grid tier" id="tierPick" role="radiogroup" aria-label="Paket waktu pengerjaan"></div>
+          </div>
+        </section>
+        <!-- 4. data & kirim -->
+        <section class="co-pane" data-step="4" hidden>
+          <p class="co-lead">Terakhir, isi data singkat lalu kirim. Kolom bertanda <em>*</em> wajib diisi.</p>
+          <p class="co-err" id="err4" role="alert" hidden>Lengkapi nama dan wilayah yang dipetakan.</p>
+          <div class="of-grid">
+            <label class="fld"><span>Nama Anda <em>*</em></span><input id="fNama" autocomplete="name" placeholder="Nama lengkap"><small class="err" hidden>Nama wajib diisi.</small></label>
+            <label class="fld"><span>Instansi / keperluan</span><input id="fInstansi" placeholder="mis. Pemdes, KKN, tugas kuliah"></label>
+            <label class="fld full"><span>Wilayah yang dipetakan <em>*</em></span><input id="fWilayah" placeholder="mis. Desa Pamboborang, Kec. Banggae, Kab. Majene"><small class="err" hidden>Wilayah wajib diisi.</small></label>
+            <fieldset class="fld full"><legend>Ukuran kertas</legend><div class="checks" id="ukuranPick"></div></fieldset>
+            <fieldset class="fld full"><legend>Format hasil <small>(boleh lebih dari satu)</small></legend><div class="checks" id="formatPick"></div></fieldset>
+            <label class="fld full"><span>Catatan <small>(opsional)</small></span><textarea id="fCatatan" rows="3" placeholder="Tujuan peta, data yang Anda punya, warna yang diinginkan…"></textarea></label>
+          </div>
+          <div class="co-blok">
+            <h3>Rincian harga</h3>
+            <div class="rincian" id="rincian"></div>
+          </div>
+          <details class="co-pesan"><summary>Lihat isi pesan WhatsApp</summary><pre id="waPreview"></pre></details>
+        </section>
+        <!-- selesai -->
+        <section class="co-pane co-selesai" data-step="5" hidden>
+          <span class="co-ok"><svg><use href="#i-check"/></svg></span>
+          <h3>Pesanan sudah disiapkan di WhatsApp</h3>
+          <p>Tekan <b>Kirim</b> di WhatsApp untuk mengirimkannya. Kami akan membalas untuk mengonfirmasi harga final, data, dan jadwal pengerjaan.</p>
+          <p class="muted small">WhatsApp tidak terbuka? Buka lagi atau salin pesannya, lalu kirim ke <b data-wa-tampil>0877-8789-4139</b>.</p>
+          <div class="of-act">
+            <a class="btn btn-wa" id="bukaLagiWA" href="https://wa.me/6287787894139" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>Buka WhatsApp lagi</a>
+            <button type="button" class="btn btn-ghost" id="salinPesan"><svg><use href="#i-copy"/></svg>Salin pesan</button>
+          </div>
+          <div class="of-act">
+            <button type="button" class="btn btn-ghost" id="coBaru">Buat pesanan baru</button>
+            <button type="button" class="btn btn-primary" id="coSelesai">Selesai</button>
+          </div>
+        </section>
+      </form>
+      <aside class="co-sum" id="coSum" aria-label="Ringkasan pesanan">
+        <h3>Ringkasan pesanan</h3>
+        <div id="sumIsi"></div>
+        <div class="sum-total"><span>Estimasi total<small id="sumN"></small></span><b id="sumTotal">Rp 0</b></div>
+        <p class="sum-note" id="sumCatatan"></p>
+      </aside>
+    </div>
+    <footer class="co-foot">
+      <button type="button" class="co-total" id="coTotalBtn" aria-controls="coSum" aria-expanded="false">
+        <small>Estimasi total</small><b id="coTotal">Rp 0</b><span class="co-lihat">Lihat rincian</span>
+      </button>
+      <div class="co-nav">
+        <button type="button" class="btn btn-ghost" id="wizBack"><svg><use href="#i-left"/></svg>Kembali</button>
+        <button type="button" class="btn btn-primary" id="wizNext">Lanjut<svg><use href="#i-right"/></svg></button>
+        <a class="btn btn-wa" id="kirimWA" href="https://wa.me/6287787894139" target="_blank" rel="noopener" hidden><svg><use href="#i-chat"/></svg>Kirim via WhatsApp</a>
+      </div>
+    </footer>
+  </div>
+</div>
 
 <!-- lightbox -->
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Pratinjau peta" hidden>
@@ -504,5 +568,6 @@
 <script src="assets/js/geo.js" defer></script>
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/kelola.js" defer></script>
+<script src="assets/js/hero3d.js" defer></script>
 </body>
 </html>

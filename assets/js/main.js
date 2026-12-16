@@ -68,13 +68,15 @@
   }
 
   /* ------------------------------------------------------------------ pesanan pengunjung */
-  const P = Object.assign({ item: {}, layout: null, rancang: null, waktu: null, tanggal: '', ukuran: null, format: null,
-    nama: '', instansi: '', wilayah: '', catatan: '', langkah: 1 }, store.get('rp-pesanan', {}));
+  const P = Object.assign({ item: {}, layout: null, modeLay: null, rancang: null, waktu: null, tanggal: '', fleksibel: false, bantu: false,
+    ukuran: null, format: null, nama: '', instansi: '', wilayah: '', catatan: '', langkah: 1 }, store.get('rp-pesanan', {}));
   if (!store.get('rp-pesanan', null)) {
     store.get('rp-pilihan', []).forEach((id) => { P.item[id] = 1; });
     P.layout = store.get('rp-layout', null);
     P.rancang = store.get('rp-rancang', null);
   }
+  if (!P.modeLay && P.layout) P.modeLay = (P.layout === 'serahkan' || P.layout === 'kustom') ? P.layout : 'contoh';
+  if (P.langkah > 4) P.langkah = 4;
   const simpanP = () => store.set('rp-pesanan', P);
   const daftarPesan = () => Object.entries(P.item).map(([id, q]) => ({ x: item(id), q })).filter((r) => r.x && r.x.tampil !== false && r.q > 0);
   const jumlahPeta = () => daftarPesan().reduce((a, r) => a + r.q, 0);
@@ -83,8 +85,9 @@
   const waktuAktif = () => K.waktu.find((w) => w.id === P.waktu) || null;
   const LAYOUT_SERAH = { id: 'serahkan', nama: 'Serahkan ke Ruang Peta', desk: 'Kami pilihkan layout yang paling cocok untuk peta Anda.', harga: 0 };
   function layoutAktif() {
-    if (P.layout === 'serahkan') return LAYOUT_SERAH;
-    if (P.layout === 'kustom') return { id: 'kustom', nama: 'Rancangan sendiri', desk: teksRancang(P.rancang || B), harga: +K.hargaRancang || 0 };
+    if (P.modeLay === 'serahkan') return LAYOUT_SERAH;
+    if (P.modeLay === 'kustom') return { id: 'kustom', nama: 'Rancangan sendiri', desk: teksRancang(P.rancang || B), harga: +K.hargaRancang || 0 };
+    if (P.modeLay !== 'contoh') return null;
     const l = lay(P.layout);
     return l && l.tampil !== false ? l : null;
   }
@@ -168,34 +171,47 @@
     $('#ticker').innerHTML = isi + isi;
   }
 
-  /* ------------------------------------------------------------------ peta hidup (hero) */
+  /* ------------------------------------------------------------------ peta hidup (hero): Provinsi Sulawesi Barat */
   const WARNA_FAS = {
     'Kantor Desa': '#1F2328', 'Perkantoran': '#6B6F76', 'Pendidikan': '#3A7DC1', 'Kesehatan': '#D64541',
     'Masjid': '#2E9A6B', 'Musholla': '#7CC49E', 'Makam': '#8A6E55', 'Lapangan': '#E8772E',
   };
   (function petaHidup() {
     const H = GEO.hero, svg = $('#heroSvg');
-    if (!H || !svg) return;
+    if (!H || !svg || !H.kabupaten) return;
     svg.setAttribute('viewBox', `0 0 ${H.vw} ${H.vh}`);
     svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-    let s = '<g class="k-grid">';
-    for (let x = 100; x < H.vw; x += 100) for (let y = 100; y < H.vh; y += 100) s += `<path class="k-cross" d="M${x - 9} ${y}h18M${x} ${y - 9}v18"/>`;
-    s += '</g>';
+    $('.lm-stage').style.aspectRatio = `${H.vw} / ${H.vh}`;
+    if ($('#lmSrc')) $('#lmSrc').textContent = 'Sumber: ' + (H.sumber || '');
+    let s = `<rect class="k-laut" width="${H.vw}" height="${H.vh}"/>`;
+    for (let i = 0; i < 12; i++) {
+      const y = 30 + i * (H.vh / 12);
+      let d = `M-40 ${y.toFixed(0)}`;
+      for (let x = 0; x < 12; x++) d += ' q 40 -9 80 0';
+      s += `<path class="k-wave" d="${d}" style="animation-delay:-${(i * 1.7).toFixed(1)}s"/>`;
+    }
+    s += (H.darat || []).map((d) => `<path class="k-darat" d="${d}"/>`).join('');
+    s += `<defs><clipPath id="kSulbar">${H.kabupaten.map((k) => `<path d="${k.d}"/>`).join('')}</clipPath></defs>`;
+    s += H.kabupaten.map((k, i) => `<path class="k-kab" d="${k.d}" data-n="Kabupaten ${esc(k.nama)}" style="animation-delay:${(0.2 + i * 0.18).toFixed(2)}s"/>`).join('');
+    s += '<g clip-path="url(#kSulbar)" class="k-dalam">';
     [...H.kontur].sort((a, b) => a.e - b.e).forEach((k, i) => {
-      s += `<path class="k-line${k.m ? ' major' : ''}" d="${k.d}" pathLength="1" style="animation-delay:${(i * 0.035).toFixed(3)}s"/>`;
+      s += `<path class="k-line${k.m ? ' major' : ''}" d="${k.d}" pathLength="1" style="animation-delay:${(0.6 + i * 0.012).toFixed(3)}s"/>`;
     });
-    H.sungai.forEach((d, i) => { s += `<path class="k-river" d="${d}" style="animation-delay:${(1.1 + i * 0.03).toFixed(2)}s"/>`; });
+    H.sungai.forEach((d, i) => { s += `<path class="k-river" d="${d}" style="animation-delay:${(1.4 + i * 0.05).toFixed(2)}s"/>`; });
     H.sungai.forEach((d) => { s += `<path class="k-flow" d="${d}"/>`; });
-    s += `<path class="k-desa" d="${H.desa}" style="animation-delay:1.5s"/>`;
-    const nums = H.desa.match(/-?\d+(\.\d+)?/g).map(Number);
-    const xs = nums.filter((_, i) => i % 2 === 0), ys = nums.filter((_, i) => i % 2 === 1);
-    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = Math.min(...ys) + (Math.max(...ys) - Math.min(...ys)) * 0.3;
-    s += `<text class="k-label" x="${cx}" y="${cy}" text-anchor="middle" style="opacity:0;animation:muncul 1s 2.2s forwards">PAMBOBORANG</text>`;
-    H.poi.forEach((p, i) => {
-      const c = WARNA_FAS[p.kat] || '#2E8C82';
-      s += `<g class="k-poi" tabindex="0" role="img" aria-label="${esc(p.nama)} (${esc(p.kat)})" data-n="${esc(p.nama)}" data-k="${esc(p.kat)}" style="animation-delay:${(2 + i * 0.08).toFixed(2)}s">` +
-        `<circle class="p" cx="${p.x}" cy="${p.y}" r="11" stroke="${c}" style="animation-delay:${(i * 0.17).toFixed(2)}s"/>` +
-        `<circle class="c" cx="${p.x}" cy="${p.y}" r="10" fill="${c}"/></g>`;
+    s += '</g>';
+    s += H.kabupaten.map((k) => `<path class="k-kabgaris" d="${k.d}"/>`).join('');
+    H.kabupaten.forEach((k, i) => {
+      s += `<text class="k-kablabel" x="${k.lx}" y="${k.ly}" text-anchor="middle" style="animation-delay:${(1.8 + i * 0.12).toFixed(2)}s">${esc(String(k.nama).toUpperCase())}</text>`;
+    });
+    (H.label || []).forEach((l) => {
+      s += `<text class="${l.laut ? 'k-lautlabel' : 'k-tetangga'}" x="${l.x}" y="${l.y}" text-anchor="middle">${esc(l.t)}</text>`;
+    });
+    (H.kota || []).forEach((c, i) => {
+      const r = c.prov ? 8 : 6;
+      s += `<g class="k-poi k-kota${c.prov ? ' prov' : ''}" tabindex="0" role="img" aria-label="${esc(c.nama)}" data-n="${esc(c.nama)}" data-k="${c.prov ? 'ibu kota provinsi' : 'ibu kota kabupaten'}" style="animation-delay:${(2.2 + i * 0.1).toFixed(2)}s">` +
+        `<circle class="p" cx="${c.x}" cy="${c.y}" r="${r + 1}" style="animation-delay:${(i * 0.3).toFixed(1)}s"/><circle class="c" cx="${c.x}" cy="${c.y}" r="${r}"/>` +
+        `<text class="k-kotalabel" x="${c.x + r + 5}" y="${c.y + 5}">${esc(c.nama)}</text></g>`;
     });
     svg.innerHTML = s;
 
@@ -214,6 +230,14 @@
       const p = keSvg(e.clientX, e.clientY);
       const lon = lon0 + (p.x / H.vw) * (lon1 - lon0), lat = lat0 + (p.y / H.vh) * (lat1 - lat0);
       coord.textContent = `${dms(lat, 'LU', 'LS')} · ${dms(lon, 'BT', 'BB')}`;
+      const t = e.target.closest && e.target.closest('[data-n]');
+      if (t) {
+        const sr = stage.getBoundingClientRect();
+        tip.textContent = t.dataset.k ? `${t.dataset.n} · ${t.dataset.k}` : t.dataset.n;
+        tip.style.left = `${e.clientX - sr.left}px`;
+        tip.style.top = `${e.clientY - sr.top - 6}px`;
+        tip.hidden = false;
+      } else tip.hidden = true;
       if (!tenang()) {
         const r = fig.getBoundingClientRect();
         fig.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 5 * pengali()}deg`);
@@ -221,25 +245,24 @@
       }
     });
     stage.addEventListener('pointerleave', () => { fig.style.setProperty('--rx', '0deg'); fig.style.setProperty('--ry', '0deg'); tip.hidden = true; });
-    const tunjuk = (g) => {
+    svg.addEventListener('focusin', (e) => {
+      const g = e.target.closest('.k-poi');
+      if (!g) return;
       const r = g.getBoundingClientRect(), sr = stage.getBoundingClientRect();
       tip.textContent = `${g.dataset.n} · ${g.dataset.k}`;
       tip.style.left = `${r.left + r.width / 2 - sr.left}px`;
       tip.style.top = `${r.top - sr.top}px`;
       tip.hidden = false;
-    };
-    svg.addEventListener('pointerover', (e) => { const g = e.target.closest('.k-poi'); if (g) tunjuk(g); });
-    svg.addEventListener('pointerout', (e) => { if (e.target.closest('.k-poi')) tip.hidden = true; });
-    svg.addEventListener('focusin', (e) => { const g = e.target.closest('.k-poi'); if (g) tunjuk(g); });
+    });
     svg.addEventListener('focusout', () => { tip.hidden = true; });
 
     const skala = () => {
       const ctm = svg.getScreenCTM();
       if (!ctm) return;
       const mPerPx = (H.lebar_m / H.vw) / ctm.a;
-      const nilai = [100, 200, 250, 500, 1000].find((v) => v / mPerPx >= 40) || 1000;
+      const nilai = [5000, 10000, 20000, 25000, 50000, 100000].find((v) => v / mPerPx >= 45) || 100000;
       $('.lm-scale i').style.width = `${Math.round(nilai / mPerPx)}px`;
-      $('#lmScale').textContent = nilai >= 1000 ? `${nilai / 1000} km` : `${nilai} m`;
+      $('#lmScale').textContent = `${nilai / 1000} km`;
     };
     skala();
     addEventListener('resize', skala);
@@ -286,7 +309,7 @@
     }
     return p;
   }
-  const tombolPilih = (pilih) => `${ikon(pilih ? 'check' : 'plus')}<span>${pilih ? 'Dipilih' : 'Pilih peta ini'}</span>`;
+  const tombolPilih = (pilih) => `${ikon(pilih ? 'check' : 'plus')}<span>${pilih ? 'Ada di pesanan' : 'Tambah ke pesanan'}</span>`;
   function kartu(x, i) {
     const k = kat(x.kat), pilih = !!P.item[x.id];
     const gambar = x.contoh
@@ -359,7 +382,7 @@
       b.setAttribute('aria-pressed', jadi);
       b.innerHTML = tombolPilih(jadi);
     }
-    if (!diam && jadi !== ada && item(id)) toast(jadi ? `${item(id).nama} ditambahkan` : `${item(id).nama} dihapus`);
+    if (!diam && jadi !== ada && item(id)) toast(jadi ? `${item(id).nama} masuk pesanan` : `${item(id).nama} dihapus dari pesanan`);
     hitungKatalog();
     renderPesanan();
   }
@@ -370,7 +393,7 @@
   function renderLayout() {
     const daftar = layoutTampil();
     $('#layGrid').innerHTML = daftar.map((l, i) => {
-      const cek = P.layout === l.id;
+      const cek = P.modeLay === 'contoh' && P.layout === l.id;
       return `<div class="lay in" role="radio" tabindex="${cek || (!P.layout && i === 0) ? 0 : -1}" aria-checked="${cek}" data-lay="${esc(l.id)}" style="--i:${i % 4}">
         <div class="im">${l.img ? `<img src="${gbr(l.img, true)}" alt="Contoh layout ${esc(l.nama)}" loading="lazy" width="720" height="500">` : ''}
           ${l.img ? `<button type="button" class="lihat icon-btn" data-lihat="${esc(l.id)}" aria-label="Perbesar layout ${esc(l.nama)}">${ikon('expand')}</button>` : ''}
@@ -381,6 +404,7 @@
     }).join('');
   }
   function pilihLayout(id, diam) {
+    P.modeLay = 'contoh';
     P.layout = id;
     simpanP();
     $$('#layGrid .lay').forEach((el) => {
@@ -389,7 +413,7 @@
       el.tabIndex = c ? 0 : -1;
     });
     const l = layoutAktif();
-    if (!diam && l) toast(`Layout “${l.nama}” dipilih`);
+    if (!diam && l) toast(`Layout “${l.nama}” dipakai untuk pesanan Anda`);
     renderPesanan();
   }
   const layGrid = $('#layGrid');
@@ -432,31 +456,41 @@
     return [NAMA_B.orientasi[b.orientasi], NAMA_B.panel[b.panel], NAMA_B.foto[b.foto], NAMA_B.gaya[b.gaya],
       b.judulAtas && 'pita judul atas', b.inset && 'inset lokasi', b.qr && 'kode QR', b.logo && 'logo instansi'].filter(Boolean).join(', ');
   }
+  if ($('#miniPaper')) $('#miniPaper').innerHTML = paper.outerHTML.replace(' id="paper"', '');
   function terapkanBuilder() {
+    const kertas = $$('.paper');
     ['orientasi', 'panel', 'foto', 'gaya'].forEach((k) => {
-      paper.dataset[k] = B[k];
+      kertas.forEach((pp) => { pp.dataset[k] = B[k]; });
       $$(`.seg[data-b="${k}"] button`).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === B[k]));
     });
     ['judulAtas', 'inset', 'qr', 'logo'].forEach((k) => {
-      paper.classList.toggle(k, !!B[k]);
-      const cb = $(`input[data-b="${k}"]`);
-      if (cb) cb.checked = !!B[k];
+      kertas.forEach((pp) => pp.classList.toggle(k, !!B[k]));
+      $$(`input[data-b="${k}"]`).forEach((cb) => { cb.checked = !!B[k]; });
     });
     $('#paperCap').textContent = teksRancang(B) + (+K.hargaRancang ? ` · +${rupiah(K.hargaRancang)}/peta` : '');
   }
-  $$('.builder .seg').forEach((seg) => seg.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    B[seg.dataset.b] = b.dataset.v;
+  function ubahRancang(diDialog) {
     terapkanBuilder();
-  }));
-  $$('.builder input[data-b]').forEach((cb) => cb.addEventListener('change', () => { B[cb.dataset.b] = cb.checked; terapkanBuilder(); }));
+    if (diDialog) { P.modeLay = 'kustom'; P.rancang = { ...B }; simpanP(); renderLayMode(); renderRingkas(); }
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.seg[data-b] button');
+    if (!b) return;
+    B[b.closest('.seg').dataset.b] = b.dataset.v;
+    ubahRancang(!!b.closest('#checkout'));
+  });
+  document.addEventListener('change', (e) => {
+    const cb = e.target.closest && e.target.closest('input[data-b]');
+    if (!cb) return;
+    B[cb.dataset.b] = cb.checked;
+    ubahRancang(!!cb.closest('#checkout'));
+  });
   $('#pakaiRancangan').addEventListener('click', () => {
-    P.layout = 'kustom';
+    P.modeLay = 'kustom';
     P.rancang = { ...B };
     simpanP();
     $$('#layGrid .lay').forEach((el) => el.setAttribute('aria-checked', 'false'));
-    toast('Rancangan layout dipakai untuk pesanan');
+    toast('Rancangan layout dipakai untuk pesanan Anda');
     renderPesanan();
   });
 
@@ -706,10 +740,9 @@
   $('#lbPesan').addEventListener('click', () => {
     const it = LB.list[LB.i];
     if (it.item) togglePilih(it.item, true);
-    if (it.layout) pilihLayout(it.layout);
+    if (it.layout) pilihLayout(it.layout, true);
     tutupLB();
-    keLangkah(it.item ? 1 : 2, true);
-    $('#pesan').scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth' });
+    if ($('#checkout').hidden) bukaPesan(it.item ? 1 : 2); else keLangkah(it.item ? 1 : 2, true);
   });
   lbStage.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -760,69 +793,132 @@
     }
   });
 
-  /* ------------------------------------------------------------------ pemesanan 5 langkah */
-  const NAMA_LANGKAH = ['Peta', 'Layout', 'Waktu', 'Detail', 'Kirim'];
+  /* ------------------------------------------------------------------ pemesanan: lembar terpandu 4 langkah */
+  const NAMA_LANGKAH = ['Pilih peta', 'Pilih layout', 'Kapan dibutuhkan?', 'Data & kirim'];
+  const LABEL_LANJUT = ['', 'Lanjut: pilih layout', 'Lanjut: tentukan waktu', 'Lanjut: data & kirim'];
+  const co = $('#checkout');
+  let coKembali = null;
   const hariIni = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
   const isoLokal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const keTanggal = (v) => { const [y, m, d] = String(v).split('-').map(Number); return y ? new Date(y, m - 1, d) : null; };
   const tglIndo = (v) => { const d = keTanggal(v); return d ? d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
   const tglPendek = (v) => { const d = keTanggal(v); return d ? d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
   const sisaHari = () => { const d = keTanggal(P.tanggal); return d ? Math.round((d - hariIni()) / 864e5) : null; };
+  const tambahHari = (n) => { const d = hariIni(); d.setDate(d.getDate() + n); return isoLokal(d); };
 
   function valid(n) {
-    if (n === 1) return daftarPesan().length > 0;
+    if (n === 1) return daftarPesan().length > 0 || !!P.bantu;
     if (n === 2) return !!layoutAktif();
-    if (n === 3) return !!P.tanggal && sisaHari() >= 0 && !!waktuAktif();
+    if (n === 3) return !!waktuAktif() && (P.fleksibel || (!!P.tanggal && sisaHari() >= 0));
     if (n === 4) return !!P.wilayah.trim() && !!P.nama.trim();
     return true;
   }
-  const semuaValidSampai = (n) => { for (let i = 1; i < n; i++) if (!valid(i)) return i; return 0; };
+  const salahPertama = (sampai) => { for (let i = 1; i < sampai; i++) if (!valid(i)) return i; return 0; };
+
+  function bukaPesan(ke) {
+    if (typeof ke === 'number') P.langkah = ke;
+    if (!P.langkah || P.langkah > 4) P.langkah = daftarPesan().length || P.bantu ? Math.min(P.langkah || 1, 4) : 1;
+    coKembali = document.activeElement;
+    co.hidden = false;
+    document.body.classList.add('co-buka');
+    $('#orderBar').hidden = true;
+    renderPesanan();
+    keLangkah(P.langkah, true);
+    setTimeout(() => $('#coJudul').focus(), 60);
+  }
+  function tutupPesan() {
+    co.hidden = true;
+    document.body.classList.remove('co-buka');
+    rincianMobil(false);
+    if (P.langkah === 5) P.langkah = 4;
+    simpanP();
+    renderStatus();
+    barPesanan();
+    if (coKembali && coKembali.focus && document.contains(coKembali)) coKembali.focus();
+  }
+  $('#coJudul').tabIndex = -1;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-buka-pesan]');
+    if (!b) return;
+    e.preventDefault();
+    menu.classList.remove('open');
+    bukaPesan();
+  });
+  $('#coTutup').addEventListener('click', tutupPesan);
+  co.addEventListener('click', (e) => { if (e.target === co) tutupPesan(); });
+  co.addEventListener('keydown', (e) => {
+    if (!lb.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); if ($('#coSum').classList.contains('buka')) rincianMobil(false); else tutupPesan(); return; }
+    if (e.key === 'Tab') {
+      const f = $$('button, a[href], input, select, textarea, summary, [tabindex="0"]', $('.co-box'))
+        .filter((x) => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
 
   function keLangkah(n, paksa) {
-    const salah = semuaValidSampai(n);
-    if (salah && !paksa) { tandaiSalah(salah); n = salah; }
+    let salah = 0;
+    if (!paksa && n <= 4) { salah = salahPertama(n); if (salah) n = salah; }
     P.langkah = Math.max(1, Math.min(5, n));
+    if (P.langkah === 2 && !P.modeLay) { P.modeLay = 'serahkan'; renderLayMode(); renderRingkas(); }
     simpanP();
-    $$('.wiz-step').forEach((s) => {
+    $$('.co-pane').forEach((s) => {
       const aktif = +s.dataset.step === P.langkah;
       if (aktif && s.hidden) { s.hidden = false; s.classList.remove('masuk'); void s.offsetWidth; s.classList.add('masuk'); }
       else if (!aktif) s.hidden = true;
     });
-    $$('#stepper button').forEach((b) => {
-      const k = +b.dataset.ke;
-      b.closest('li').classList.toggle('aktif', k === P.langkah);
-      b.closest('li').classList.toggle('selesai', k < P.langkah && valid(k));
+    $$('.co-err').forEach((e) => { e.hidden = true; });
+    $('#coStep').textContent = P.langkah <= 4 ? `Langkah ${P.langkah} dari 4` : 'Selesai';
+    $('#coJudul').textContent = P.langkah <= 4 ? NAMA_LANGKAH[P.langkah - 1] : 'Pesanan siap dikirim';
+    $$('#coDots li').forEach((li, i) => {
+      const k = i + 1;
+      li.classList.toggle('aktif', k === P.langkah);
+      li.classList.toggle('selesai', (k < P.langkah || P.langkah === 5) && valid(k));
+      const b = li.querySelector('button');
       if (k === P.langkah) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
-    $('#wizBack').hidden = P.langkah === 1;
-    $('#wizNext').hidden = P.langkah === 5;
-    $('#wizNext').innerHTML = `Lanjut: ${NAMA_LANGKAH[P.langkah] || ''}${ikon('right')}`;
-    if (P.langkah === 5) renderRincian();
+    $('#wizBack').hidden = P.langkah === 1 || P.langkah === 5;
+    $('#wizNext').hidden = P.langkah >= 4;
+    $('#wizNext').innerHTML = `${LABEL_LANJUT[P.langkah] || 'Lanjut'}${ikon('right')}`;
+    $('#kirimWA').hidden = P.langkah !== 4;
+    $('.co-foot').hidden = P.langkah === 5;
+    $('.co-box').classList.toggle('tamat', P.langkah === 5);
+    $('#orderForm').scrollTop = 0;
+    if (P.langkah === 4) renderRincian();
+    if (salah) tandaiSalah(salah);
   }
   function tandaiSalah(n) {
     const err = $('#err' + n);
-    if (err) err.hidden = false;
+    if (err) {
+      err.hidden = false;
+      err.classList.remove('goyang');
+      void err.offsetWidth;
+      err.classList.add('goyang');
+      err.scrollIntoView({ block: 'nearest', behavior: tenang() ? 'auto' : 'smooth' });
+    }
     if (n === 4) {
-      [['#fWilayah', P.wilayah], ['#fNama', P.nama]].forEach(([id, v]) => {
+      [['#fNama', P.nama], ['#fWilayah', P.wilayah]].forEach(([id, v]) => {
         const f = $(id).closest('.fld'), kosong = !String(v).trim();
         f.classList.toggle('salah', kosong);
         f.querySelector('.err').hidden = !kosong;
         $(id).setAttribute('aria-invalid', kosong);
       });
-      const pertama = !P.wilayah.trim() ? $('#fWilayah') : $('#fNama');
-      setTimeout(() => pertama.focus(), 50);
+      setTimeout(() => (!P.nama.trim() ? $('#fNama') : $('#fWilayah')).focus(), 80);
     }
-    toast(n === 1 ? 'Pilih minimal satu jenis peta' : n === 2 ? 'Pilih layout dulu' : n === 3 ? 'Isi tanggal dan paket waktu' : 'Lengkapi nama dan wilayah');
   }
   $('#wizNext').addEventListener('click', () => {
     if (!valid(P.langkah)) { tandaiSalah(P.langkah); return; }
     keLangkah(P.langkah + 1);
-    $('#stepper').scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth', block: 'start' });
   });
   $('#wizBack').addEventListener('click', () => keLangkah(P.langkah - 1, true));
-  $('#stepper').addEventListener('click', (e) => { const b = e.target.closest('[data-ke]'); if (b) keLangkah(+b.dataset.ke); });
+  $('#coDots').addEventListener('click', (e) => { const b = e.target.closest('[data-ke]'); if (b) keLangkah(+b.dataset.ke); });
+  $('#orderForm').addEventListener('submit', (e) => { e.preventDefault(); if (P.langkah < 4) $('#wizNext').click(); });
 
-  /* langkah 1: keranjang & pemilih */
+  /* langkah 1: peta */
+  let pickKat = 'semua';
   function renderCart() {
     const rows = daftarPesan();
     $('#cart').innerHTML = rows.length ? rows.map(({ x, q }) => {
@@ -830,12 +926,14 @@
       return `<div class="cart-row" style="--c:${esc(k.warna)}"><i class="dot"></i>
         <div class="cr-n"><b>${esc(x.nama)}</b><small>${esc(k.nama)} · ${rupiah(x.harga)}/peta</small></div>
         <div class="qty" role="group" aria-label="Jumlah ${esc(x.nama)}">
-          <button type="button" data-qty="-1" data-id="${esc(x.id)}" aria-label="Kurangi">−</button><span>${q}</span>
-          <button type="button" data-qty="1" data-id="${esc(x.id)}" aria-label="Tambah">+</button></div>
+          <button type="button" data-qty="-1" data-id="${esc(x.id)}" aria-label="Kurangi jumlah">−</button><span aria-live="polite">${q}</span>
+          <button type="button" data-qty="1" data-id="${esc(x.id)}" aria-label="Tambah jumlah">+</button></div>
         <b class="cr-h">${rupiah((+x.harga || 0) * q)}</b>
-        <button type="button" class="icon-btn sm" data-hapus="${esc(x.id)}" aria-label="Hapus ${esc(x.nama)}">${ikon('x')}</button></div>`;
-    }).join('') : '<p class="cart-kosong">Belum ada peta. Cari di bawah, atau pilih dari <a href="#katalog" class="link">Menu Peta</a>.</p>';
-    if (rows.length) $('#err1').hidden = true;
+        <button type="button" class="icon-btn sm" data-hapus="${esc(x.id)}" aria-label="Hapus ${esc(x.nama)}">${ikon('trash')}</button></div>`;
+    }).join('') + '<p class="cart-tips">Butuh peta yang sama untuk beberapa wilayah? Ubah jumlahnya dengan tombol − / +.</p>'
+      : `<p class="cart-kosong">${P.bantu ? 'Anda minta dibantu memilih jenis peta. Boleh tetap menambah peta dari daftar di bawah.' : 'Belum ada peta. Pilih dari daftar <b>Tambah jenis peta</b> di bawah.'}</p>`;
+    $('#fBantu').checked = !!P.bantu;
+    if (valid(1)) $('#err1').hidden = true;
   }
   $('#cart').addEventListener('click', (e) => {
     const q = e.target.closest('[data-qty]');
@@ -843,97 +941,147 @@
     const h = e.target.closest('[data-hapus]');
     if (h) setQty(h.dataset.hapus, 0);
   });
+  $('#fBantu').addEventListener('change', (e) => { P.bantu = e.target.checked; simpanP(); renderPesanan(); });
   function renderPickKat() {
-    const sel = $('#pickKat'), v = sel.value || 'semua';
-    sel.innerHTML = '<option value="semua">Semua kelompok</option>' + katTampil().map((k) => `<option value="${esc(k.id)}">${esc(k.nama)}</option>`).join('');
-    sel.value = [...sel.options].some((o) => o.value === v) ? v : 'semua';
+    if (pickKat !== 'semua' && !katTampil().some((k) => k.id === pickKat)) pickKat = 'semua';
+    $('#pickKat').innerHTML = `<button type="button" role="tab" data-pk="semua" aria-selected="${pickKat === 'semua'}">Semua</button>` +
+      katTampil().map((k) => `<button type="button" role="tab" data-pk="${esc(k.id)}" style="--c:${esc(k.warna)}" aria-selected="${pickKat === k.id}"><i></i>${esc(k.nama)}</button>`).join('');
   }
   function renderPicker() {
-    const q = $('#pickCari').value.trim().toLowerCase(), k = $('#pickKat').value || 'semua';
-    const daftar = katalogTampil().filter((x) => (k === 'semua' || x.kat === k) && (!q || (x.nama + ' ' + x.fungsi).toLowerCase().includes(q)));
+    const q = $('#pickCari').value.trim().toLowerCase();
+    const daftar = katalogTampil().filter((x) => (pickKat === 'semua' || x.kat === pickKat) &&
+      (!q || (x.nama + ' ' + x.fungsi + ' ' + kat(x.kat).nama).toLowerCase().includes(q)));
     $('#pickList').innerHTML = daftar.length ? daftar.map((x) => {
       const ada = !!P.item[x.id];
       return `<div class="pick-row${ada ? ' ada' : ''}" style="--c:${esc(kat(x.kat).warna)}"><i class="dot"></i>
         <span class="pr-n">${esc(x.nama)}<small>${esc(kat(x.kat).nama)}</small></span><b>${rupiah(x.harga)}</b>
         <button type="button" class="btn sm ${ada ? 'btn-primary' : 'btn-ghost'}" data-tambah="${esc(x.id)}" aria-pressed="${ada}">${ikon(ada ? 'check' : 'plus')}${ada ? 'Ditambahkan' : 'Tambah'}</button></div>`;
-    }).join('') : '<p class="muted small">Tidak ditemukan. Tulis kebutuhan Anda di catatan pada langkah 4.</p>';
+    }).join('') : '<p class="muted small pick-kosong">Tidak ditemukan. Centang “Belum yakin” di bawah, lalu tulis kebutuhan Anda di catatan pada langkah 4.</p>';
   }
   $('#pickCari').addEventListener('input', renderPicker);
-  $('#pickKat').addEventListener('change', renderPicker);
+  $('#pickKat').addEventListener('click', (e) => { const b = e.target.closest('[data-pk]'); if (b) { pickKat = b.dataset.pk; renderPickKat(); renderPicker(); } });
   $('#pickList').addEventListener('click', (e) => { const b = e.target.closest('[data-tambah]'); if (b) togglePilih(b.dataset.tambah); });
 
   /* langkah 2: layout */
+  function renderLayMode() {
+    const daftar = layoutTampil();
+    const MODE = [
+      { id: 'serahkan', ikon: 'sparkle', nama: 'Serahkan ke Ruang Peta', desk: 'Kami pilihkan layout yang paling cocok untuk jenis peta Anda.', harga: 'Tanpa biaya tambahan', tag: 'Paling mudah' },
+      { id: 'contoh', ikon: 'grid', nama: 'Pilih dari contoh', desk: `${daftar.length} layout siap pakai. Lihat gambarnya dulu, lalu pilih.`, harga: 'Biaya sesuai layout' },
+      { id: 'kustom', ikon: 'pencil', nama: 'Rancang sendiri', desk: 'Atur posisi panel, foto lokasi, QR, dan gaya warna.', harga: labelHargaLayout(K.hargaRancang) },
+    ];
+    $('#layMode').innerHTML = MODE.map((m) => `<button type="button" class="opt besar" role="radio" aria-checked="${P.modeLay === m.id}" data-mode-lay="${m.id}">
+      <span class="opt-ic">${ikon(m.ikon)}</span><span class="opt-tx"><b>${m.nama}</b><small>${esc(m.desk)}</small><em>${esc(m.harga)}</em></span>
+      ${m.tag ? `<span class="opt-tag">${m.tag}</span>` : ''}<span class="ck">${ikon('check')}</span></button>`).join('');
+    $('#layContoh').hidden = P.modeLay !== 'contoh';
+    $('#layKustom').hidden = P.modeLay !== 'kustom';
+    if (valid(2)) $('#err2').hidden = true;
+  }
+  $('#layMode').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mode-lay]');
+    if (!b) return;
+    P.modeLay = b.dataset.modeLay;
+    if (P.modeLay === 'kustom') P.rancang = { ...B };
+    simpanP();
+    renderLayMode();
+    renderLayPick();
+    renderLayout();
+    renderRingkas();
+    const tujuan = P.modeLay === 'contoh' ? $('#layContoh') : P.modeLay === 'kustom' ? $('#layKustom') : null;
+    if (tujuan) setTimeout(() => tujuan.scrollIntoView({ block: 'nearest', behavior: tenang() ? 'auto' : 'smooth' }), 60);
+  });
   function renderLayPick() {
-    const opsi = [LAYOUT_SERAH, ...layoutTampil(), { id: 'kustom', nama: 'Rancang sendiri', desk: P.rancang ? teksRancang(P.rancang) : 'Atur susunan peta di perancang layout.', harga: +K.hargaRancang || 0 }];
-    $('#layPick').innerHTML = opsi.map((l) => {
-      const cek = P.layout === l.id;
-      const gambar = l.img ? `<img src="${gbr(l.img, true)}" alt="" loading="lazy">` : `<span class="opt-ic">${ikon(l.id === 'kustom' ? 'pencil' : 'sparkle')}</span>`;
-      return `<button type="button" class="opt" role="radio" aria-checked="${cek}" data-pilih-lay="${esc(l.id)}">
-        <span class="opt-im">${gambar}</span><span class="opt-tx"><b>${esc(l.nama)}</b><small>${esc(l.desk || '')}</small>
-        <em>${labelHargaLayout(l.harga)}</em>${l.id === 'kustom' ? '<span class="link" data-buka-perancang>Buka perancang ↗</span>' : ''}</span>
-        <span class="ck">${ikon('check')}</span></button>`;
+    $('#layPick').innerHTML = layoutTampil().map((l) => {
+      const cek = P.modeLay === 'contoh' && P.layout === l.id;
+      return `<div class="opt lay-opt" role="radio" tabindex="0" aria-checked="${cek}" data-pilih-lay="${esc(l.id)}">
+        <span class="opt-im">${l.img ? `<img src="${gbr(l.img, true)}" alt="" loading="lazy">` : ikon('grid')}</span>
+        <span class="opt-tx"><b>${esc(l.nama)}</b><em>${labelHargaLayout(l.harga)}</em></span>
+        ${l.img ? `<button type="button" class="opt-zoom" data-lihat-lay="${esc(l.id)}" aria-label="Perbesar ${esc(l.nama)}">${ikon('expand')}</button>` : ''}
+        <span class="ck">${ikon('check')}</span></div>`;
     }).join('');
   }
   $('#layPick').addEventListener('click', (e) => {
-    if (e.target.closest('[data-buka-perancang]')) {
+    const z = e.target.closest('[data-lihat-lay]');
+    if (z) {
       e.stopPropagation();
-      $('.builder').scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth', block: 'center' });
+      const daftar = layoutTampil().filter((l) => l.img);
+      bukaLightbox(daftar.map((l) => ({ img: l.img, judul: 'Layout · ' + l.nama, layout: l.id })), daftar.findIndex((l) => l.id === z.dataset.lihatLay));
       return;
     }
     const b = e.target.closest('[data-pilih-lay]');
-    if (!b) return;
-    if (b.dataset.pilihLay === 'kustom' && !P.rancang) P.rancang = { ...B };
-    pilihLayout(b.dataset.pilihLay, true);
-    $('#err2').hidden = true;
+    if (b) { pilihLayout(b.dataset.pilihLay, true); $('#err2').hidden = true; }
+  });
+  $('#layPick').addEventListener('keydown', (e) => {
+    const b = e.target.closest('[data-pilih-lay]');
+    if (b && (e.key === 'Enter' || e.key === ' ') && !e.target.closest('[data-lihat-lay]')) { e.preventDefault(); pilihLayout(b.dataset.pilihLay, true); }
   });
 
   /* langkah 3: waktu */
+  const CEPAT = [{ id: '3', t: '3 hari lagi', n: 3 }, { id: '7', t: '1 minggu lagi', n: 7 }, { id: '14', t: '2 minggu lagi', n: 14 }, { id: 'bebas', t: 'Tidak buru-buru' }];
+  const paketTermurah = () => [...K.waktu].sort((a, b) => (+a.persen - +b.persen) || (+b.hari - +a.hari))[0] || null;
+  const paketTercepat = () => [...K.waktu].sort((a, b) => +a.hari - +b.hari)[0] || null;
+  function paketOtomatis() {
+    if (P.fleksibel) { const t = paketTermurah(); P.waktu = t ? t.id : null; return; }
+    const sisa = sisaHari();
+    if (sisa == null || sisa < 0 || !K.waktu.length) return;
+    const cocok = [...K.waktu].filter((t) => +t.hari <= sisa).sort((a, b) => (+a.persen - +b.persen) || (+b.hari - +a.hari))[0];
+    P.waktu = (cocok || paketTercepat()).id;
+  }
   function renderWaktu() {
     const inp = $('#fTanggal');
     inp.min = isoLokal(hariIni());
-    if (inp.value !== P.tanggal) inp.value = P.tanggal || '';
-    const sisa = sisaHari(), w = waktuAktif();
+    if (inp.value !== (P.fleksibel ? '' : P.tanggal)) inp.value = P.fleksibel ? '' : (P.tanggal || '');
+    $('#tglCepat').innerHTML = CEPAT.map((c) => {
+      const on = c.id === 'bebas' ? !!P.fleksibel : (!P.fleksibel && P.tanggal === tambahHari(c.n));
+      return `<button type="button" role="radio" aria-checked="${on}" data-cepat="${c.id}">${c.id === 'bebas' ? ikon('sparkle') : ikon('calendar')}${c.t}</button>`;
+    }).join('');
+    const sisa = P.fleksibel ? null : sisaHari(), w = waktuAktif(), cepat = paketTercepat();
     $('#tierPick').innerHTML = K.waktu.map((t) => {
-      const cek = P.waktu === t.id, kurang = sisa != null && +t.hari > sisa;
-      return `<button type="button" class="opt tier-opt${kurang ? ' kurang' : ''}" role="radio" aria-checked="${cek}" data-waktu="${esc(t.id)}">
-        <span class="opt-tx"><b>${esc(t.nama)}</b><small>${esc(t.ket)}</small><em>${+t.persen ? '+' + t.persen + '% dari harga' : 'Harga normal'}</em></span>
+      const cek = P.waktu === t.id, kurang = sisa != null && +t.hari > sisa && t !== cepat;
+      return `<button type="button" class="opt tier-opt${kurang ? ' kurang' : ''}" role="radio" aria-checked="${cek}" data-waktu="${esc(t.id)}"${kurang ? ' aria-disabled="true"' : ''}>
+        <span class="opt-tx"><b>${esc(t.nama)}</b><small>${esc(t.ket)}</small><em>${kurang ? 'Tidak cukup waktu' : (+t.persen ? '+' + t.persen + '% dari harga' : 'Tanpa biaya tambahan')}</em></span>
         <span class="ck">${ikon('check')}</span></button>`;
     }).join('');
     const info = $('#tglInfo');
     info.className = 'hint';
-    if (!P.tanggal) info.textContent = 'Belum ada tanggal.';
-    else if (sisa < 0) { info.textContent = 'Tanggal sudah lewat, pilih tanggal lain.'; info.classList.add('warn'); }
+    if (P.fleksibel) info.innerHTML = w ? `Tidak buru-buru: dikerjakan dengan paket <b>${esc(w.nama)}</b> (${esc(w.ket)}), ${+w.persen ? '+' + w.persen + '%' : 'tanpa biaya tambahan'}.` : 'Tidak buru-buru.';
+    else if (!P.tanggal) { info.textContent = 'Pilih salah satu pilihan di atas, atau isi tanggal.'; info.classList.add('kosong'); }
+    else if (sisa < 0) { info.textContent = 'Tanggal itu sudah lewat. Pilih tanggal lain.'; info.classList.add('warn'); }
     else {
-      let t = `Dibutuhkan ${tglIndo(P.tanggal)} · ${sisa === 0 ? 'hari ini' : sisa + ' hari lagi'}.`;
-      if (w && +w.hari > sisa) { t += ` Paket ${w.nama} biasanya butuh ${w.ket}; mohon konfirmasi ketersediaan via WhatsApp.`; info.classList.add('warn'); }
-      else if (w) t += ` Paket ${w.nama} (${w.ket}) sesuai.`;
-      info.textContent = t;
+      let t = `Dibutuhkan <b>${esc(tglIndo(P.tanggal))}</b> (${sisa === 0 ? 'hari ini' : sisa + ' hari lagi'}).`;
+      if (w && +w.hari > sisa) { t += ` Waktunya mepet: kami pakai paket tercepat <b>${esc(w.nama)}</b>, ketersediaan dikonfirmasi lewat WhatsApp.`; info.classList.add('warn'); }
+      else if (w) t += ` Paket <b>${esc(w.nama)}</b> (${esc(w.ket)}) cukup, ${+w.persen ? 'tambahan ' + w.persen + '%' : 'tanpa biaya tambahan'}.`;
+      info.innerHTML = t;
     }
+    if (valid(3)) $('#err3').hidden = true;
   }
-  function paketOtomatis() {
-    const sisa = sisaHari();
-    if (sisa == null || sisa < 0 || !K.waktu.length) return;
-    const urut = [...K.waktu].sort((a, b) => (+b.hari) - (+a.hari));
-    const cocok = urut.find((t) => +t.hari <= sisa) || urut[urut.length - 1];
-    P.waktu = cocok.id;
-  }
+  $('#tglCepat').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cepat]');
+    if (!b) return;
+    const c = CEPAT.find((x) => x.id === b.dataset.cepat);
+    if (c.id === 'bebas') { P.fleksibel = true; P.tanggal = ''; }
+    else { P.fleksibel = false; P.tanggal = tambahHari(c.n); }
+    paketOtomatis();
+    simpanP();
+    renderPesanan();
+  });
   $('#fTanggal').addEventListener('change', (e) => {
+    P.fleksibel = false;
     P.tanggal = e.target.value;
     paketOtomatis();
     simpanP();
-    $('#err3').hidden = valid(3);
     renderPesanan();
   });
   $('#tierPick').addEventListener('click', (e) => {
     const b = e.target.closest('[data-waktu]');
     if (!b) return;
+    if (b.getAttribute('aria-disabled') === 'true') { toast('Paket ini tidak cukup waktu untuk tanggal yang dipilih'); return; }
     P.waktu = b.dataset.waktu;
     simpanP();
-    $('#err3').hidden = valid(3) || !P.tanggal;
     renderPesanan();
   });
 
-  /* langkah 4: detail */
+  /* langkah 4: data & kirim */
   const labelTambah = (n, per) => (+n ? `+${rupiah(n)}${per === 'peta' ? '/peta' : ''}` : 'tanpa biaya');
   function renderDetail() {
     const u = ukuranAktif();
@@ -942,35 +1090,43 @@
     $('#formatPick').innerHTML = K.format.map((x) => `<label><input type="checkbox" name="format" value="${esc(x.id)}"${f.includes(x.id) ? ' checked' : ''}> ${esc(x.nama)} <small>${labelTambah(x.harga, x.per)}</small></label>`).join('') || '<span class="muted small">Belum ada pilihan format.</span>';
     [['#fWilayah', 'wilayah'], ['#fNama', 'nama'], ['#fInstansi', 'instansi'], ['#fCatatan', 'catatan']].forEach(([id, k]) => { if ($(id).value !== P[k]) $(id).value = P[k] || ''; });
   }
-  $('#ukuranPick').addEventListener('change', (e) => { P.ukuran = e.target.value; simpanP(); renderRingkas(); });
-  $('#formatPick').addEventListener('change', () => { P.format = $$('#formatPick input:checked').map((c) => c.value); simpanP(); renderRingkas(); });
+  $('#ukuranPick').addEventListener('change', (e) => { P.ukuran = e.target.value; simpanP(); renderRingkas(); renderRincian(); });
+  $('#formatPick').addEventListener('change', () => { P.format = $$('#formatPick input:checked').map((c) => c.value); simpanP(); renderRingkas(); renderRincian(); });
   [['#fWilayah', 'wilayah'], ['#fNama', 'nama'], ['#fInstansi', 'instansi'], ['#fCatatan', 'catatan']].forEach(([id, k]) => {
     $(id).addEventListener('input', (e) => {
       P[k] = e.target.value;
       simpanP();
       const f = e.target.closest('.fld'), er = f && f.querySelector('.err');
       if (er && e.target.value.trim()) { f.classList.remove('salah'); er.hidden = true; e.target.removeAttribute('aria-invalid'); }
+      if (valid(4)) $('#err4').hidden = true;
       renderRingkas();
     });
   });
-  $('#orderForm').addEventListener('submit', (e) => { e.preventDefault(); if (P.langkah < 5) $('#wizNext').click(); });
 
-  /* ringkasan & pesan WA */
+  /* ringkasan, rincian, pesan WA */
   const waLink = (pesan) => `https://wa.me/${String(K.wa).replace(/\D/g, '')}?text=${encodeURIComponent(pesan)}`;
+  function teksLayoutPesan() {
+    const l = layoutAktif();
+    if (!l) return '-';
+    if (l.id === 'kustom') return `Rancangan sendiri (${teksRancang(P.rancang || B)})`;
+    if (l.id === 'serahkan') return 'Diserahkan ke Ruang Peta';
+    return l.nama;
+  }
   function susunPesan() {
-    const h = hitung(), l = layoutAktif(), w = waktuAktif(), u = ukuranAktif();
+    const h = hitung(), w = waktuAktif(), u = ukuranAktif(), rows = daftarPesan();
     const baris = ['Halo Ruang Peta, saya ingin memesan peta.', ''];
     baris.push(`Nama: ${P.nama.trim() || '-'}`);
     if (P.instansi.trim()) baris.push(`Instansi/keperluan: ${P.instansi.trim()}`);
     baris.push(`Wilayah: ${P.wilayah.trim() || '-'}`, '', 'Jenis peta:');
-    const rows = daftarPesan();
-    baris.push(...(rows.length ? rows.map(({ x, q }, i) => `${i + 1}. ${x.nama}${q > 1 ? ' × ' + q : ''} (${rupiah((+x.harga || 0) * q)})`) : ['(belum dipilih)']));
-    baris.push('', `Layout: ${l ? l.nama + (l.id === 'kustom' ? ' (' + teksRancang(P.rancang || B) + ')' : '') : '-'}`);
-    baris.push(`Dibutuhkan: ${P.tanggal ? tglIndo(P.tanggal) : '-'}${w ? ` (paket ${w.nama}, ${w.ket})` : ''}`);
+    if (rows.length) baris.push(...rows.map(({ x, q }, i) => `${i + 1}. ${x.nama}${q > 1 ? ' × ' + q : ''} (${rupiah((+x.harga || 0) * q)})`));
+    if (P.bantu) baris.push(rows.length ? '(saya juga minta saran jenis peta lain yang cocok)' : 'Saya belum yakin, mohon dibantu memilihkan jenis peta.');
+    if (!rows.length && !P.bantu) baris.push('(belum dipilih)');
+    baris.push('', `Layout: ${teksLayoutPesan()}`);
+    baris.push(`Dibutuhkan: ${P.fleksibel ? 'tidak buru-buru' : (P.tanggal ? tglIndo(P.tanggal) : '-')}${w ? ` (paket ${w.nama}, ${w.ket})` : ''}`);
     baris.push(`Ukuran: ${u ? u.nama : '-'}`);
     const f = formatAktif();
     baris.push(`Format hasil: ${f.length ? f.map((x) => x.nama).join(', ') : '-'}`);
-    baris.push('', `Estimasi total: ${rupiah(h.total)}`, '(estimasi dari website, mohon konfirmasi harga final)');
+    baris.push('', h.total ? `Estimasi total: ${rupiah(h.total)}` : 'Estimasi total: menunggu konsultasi', '(estimasi dari website, mohon konfirmasi harga final)');
     if (P.catatan.trim()) baris.push('', `Catatan: ${P.catatan.trim()}`);
     baris.push('', 'Terima kasih.');
     return baris.join('\n');
@@ -979,63 +1135,92 @@
     const h = hitung(), l = layoutAktif(), w = waktuAktif(), rows = daftarPesan(), n = h.n;
     const baris = (nama, nilai, ket) => `<div class="sum-row"><span>${esc(nama)}${ket ? `<small>${esc(ket)}</small>` : ''}</span><b>${esc(nilai)}</b></div>`;
     const kosong = (t) => `<div class="sum-row kosong"><span>${esc(t)}</span></div>`;
-    const bagian = (judul, ke, isi) => `<div class="sum-sec"><div class="sum-kep"><span>${judul}</span><button type="button" class="link" data-ke="${ke}" aria-label="Ubah ${judul.replace(/ \(.*$/, '').toLowerCase()}">Ubah</button></div>${isi}</div>`;
+    const bagian = (judul, ke, isi) => `<div class="sum-sec"><div class="sum-kep"><span>${judul}</span><button type="button" class="link" data-ke="${ke}" aria-label="Ubah ${NAMA_LANGKAH[ke - 1].toLowerCase()}">Ubah</button></div>${isi}</div>`;
     const harga = (v) => (+v ? rupiah(v) : 'Termasuk');
     const kali = (v) => (n > 1 && +v ? `${rupiah(v)} × ${n} peta` : '');
     const html = [];
-    html.push(bagian(`Peta${rows.length ? ` (${n})` : ''}`, 1, rows.length
-      ? rows.map(({ x, q }) => baris(x.nama + (q > 1 ? ' × ' + q : ''), rupiah((+x.harga || 0) * q), q > 1 ? `${rupiah(x.harga)} per peta` : '')).join('')
-      : kosong('Belum dipilih')));
+    let isiPeta = rows.map(({ x, q }) => baris(x.nama + (q > 1 ? ' × ' + q : ''), rupiah((+x.harga || 0) * q), q > 1 ? `${rupiah(x.harga)} per peta` : '')).join('');
+    if (P.bantu) isiPeta += baris('Minta dibantu memilih', 'Konsultasi');
+    html.push(bagian(`Peta${rows.length ? ` (${n})` : ''}`, 1, isiPeta || kosong('Belum dipilih')));
     html.push(bagian('Layout', 2, l ? baris(l.nama, harga((+l.harga || 0) * Math.max(n, 1)), kali(l.harga)) : kosong('Belum dipilih')));
-    html.push(bagian('Waktu', 3, P.tanggal
-      ? baris(tglPendek(P.tanggal), w ? (+w.persen ? `+${w.persen}%` : 'Tanpa tambahan') : '-', w ? `Paket ${w.nama} · ${w.ket}` : 'Pilih paket waktu')
-      : kosong('Tanggal belum diisi')));
-    const u = ukuranAktif(), f = formatAktif();
-    const isiDetail = [];
+    html.push(bagian('Waktu', 3, (P.fleksibel || P.tanggal)
+      ? baris(P.fleksibel ? 'Tidak buru-buru' : tglPendek(P.tanggal), w ? (+w.persen ? `+${w.persen}%` : 'Tanpa tambahan') : '-', w ? `Paket ${w.nama} · ${w.ket}` : 'Pilih paket waktu')
+      : kosong('Belum ditentukan')));
+    const u = ukuranAktif(), f = formatAktif(), isiDetail = [];
     if (u) isiDetail.push(baris(`Ukuran ${u.nama}`, harga((+u.tambah || 0) * Math.max(n, 1)), kali(u.tambah)));
     const gratis = f.filter((x) => !+x.harga);
     if (gratis.length) isiDetail.push(baris(gratis.map((x) => x.nama).join(', '), 'Termasuk'));
     f.filter((x) => +x.harga).forEach((x) => isiDetail.push(baris(x.nama, rupiah(+x.harga * (x.per === 'peta' ? Math.max(n, 1) : 1)), x.per === 'peta' && n > 1 ? `${rupiah(x.harga)} × ${n} peta` : '')));
     html.push(bagian('Ukuran & format', 4, isiDetail.join('') || kosong('Belum dipilih')));
     $('#sumIsi').innerHTML = html.join('');
-    $('#sumN').textContent = n ? `${n} peta${w && +w.persen ? ` · termasuk paket ${w.nama} +${w.persen}%` : ''}` : 'belum ada peta';
-    $('#sumTotal').textContent = rupiah(h.total);
+    const totalTeks = h.total ? rupiah(h.total) : (P.bantu ? 'Konsultasi' : 'Rp 0');
+    $('#sumN').textContent = n ? `${n} peta${w && +w.persen ? ` · termasuk paket ${w.nama} +${w.persen}%` : ''}` : (P.bantu ? 'harga setelah konsultasi' : 'belum ada peta');
+    $('#sumTotal').textContent = totalTeks;
+    $('#coTotal').textContent = totalTeks;
     $('#sumCatatan').textContent = K.catatanHarga || '';
-    $('#obCount').textContent = h.n;
+    $('#obCount').textContent = n;
     $('#obTotal').textContent = rupiah(h.total);
     const pesan = susunPesan();
     $('#waPreview').textContent = pesan;
     $('#kirimWA').href = waLink(pesan);
-    $$('#stepper li').forEach((li, i) => li.classList.toggle('selesai', i + 1 < P.langkah && valid(i + 1)));
+    $('#bukaLagiWA').href = waLink(pesan);
+    $$('#coDots li').forEach((li, i) => li.classList.toggle('selesai', (i + 1 < P.langkah || P.langkah === 5) && valid(i + 1)));
+    renderStatus();
     barPesanan();
-    if (P.langkah === 5) renderRincian();
   }
   function renderRincian() {
     const h = hitung();
-    $('#rincian').innerHTML = `<div class="rc-rows">${h.baris.map((b) => `<div class="rc"><span>${esc(b.label)}</span><b>${rupiah(b.nilai)}</b></div>`).join('')}
-      <div class="rc total"><span>Estimasi total</span><b>${rupiah(h.total)}</b></div></div>
-      <div class="rc-ubah">${NAMA_LANGKAH.slice(0, 4).map((n, i) => `<button type="button" class="link" data-ke="${i + 1}">Ubah ${n.toLowerCase()}</button>`).join('')}</div>`;
+    $('#rincian').innerHTML = `<div class="rc-rows">${h.baris.length ? h.baris.map((b) => `<div class="rc"><span>${esc(b.label)}</span><b>${rupiah(b.nilai)}</b></div>`).join('') : '<div class="rc"><span>Harga dihitung setelah konsultasi</span><b>-</b></div>'}
+      <div class="rc total"><span>Estimasi total</span><b>${h.total ? rupiah(h.total) : 'Konsultasi'}</b></div></div>
+      <p class="muted small">${esc(K.catatanHarga || '')}</p>`;
   }
-  $('#rincian').addEventListener('click', (e) => { const b = e.target.closest('[data-ke]'); if (b) keLangkah(+b.dataset.ke, true); });
-  $('#sumIsi').addEventListener('click', (e) => { const b = e.target.closest('[data-ke]'); if (b) { keLangkah(+b.dataset.ke, true); $('#stepper').scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth', block: 'start' }); } });
+  $('#sumIsi').addEventListener('click', (e) => { const b = e.target.closest('[data-ke]'); if (b) { rincianMobil(false); keLangkah(+b.dataset.ke, true); } });
+  function rincianMobil(buka) {
+    $('#coSum').classList.toggle('buka', buka);
+    $('#coTotalBtn').setAttribute('aria-expanded', buka);
+  }
+  $('#coTotalBtn').addEventListener('click', () => rincianMobil(!$('#coSum').classList.contains('buka')));
   function renderPesanan() {
     renderCart();
+    renderPickKat();
     renderPicker();
+    renderLayMode();
     renderLayPick();
     renderWaktu();
     renderDetail();
     renderRingkas();
+    if (P.langkah === 4) renderRincian();
+  }
+  function renderStatus() {
+    const h = hitung(), ada = h.n > 0 || P.bantu;
+    $('#pesanStatus').innerHTML = h.n ? `Pesanan Anda: <b>${h.n} peta</b> · estimasi <b>${rupiah(h.total)}</b>. Lanjutkan kapan saja, isian tersimpan.`
+      : (P.bantu ? 'Anda minta dibantu memilih jenis peta. Lanjutkan pesanan untuk mengirimkannya.' : 'Belum ada peta di pesanan Anda.');
+    $('#btnMulai').innerHTML = `${ikon('cart')}${ada ? 'Lanjutkan pesanan' : 'Mulai pesan'}`;
+    const n = $('#cartN');
+    n.textContent = h.n;
+    n.hidden = !h.n;
+    $$('.cart-btn').forEach((b) => b.setAttribute('aria-label', `Buka pesanan (${h.n} peta)`));
   }
   const kirim = $('#kirimWA');
   kirim.addEventListener('click', (e) => {
     kirim.href = waLink(susunPesan());
-    const salah = semuaValidSampai(5);
-    if (salah) { e.preventDefault(); keLangkah(salah); return; }
-    toast('Membuka WhatsApp…');
+    const salah = salahPertama(5);
+    if (salah) { e.preventDefault(); keLangkah(salah, true); tandaiSalah(salah); return; }
+    setTimeout(() => keLangkah(5, true), 400);
   });
   $('#salinPesan').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(susunPesan()); toast('Pesan disalin'); }
-    catch (e) { toast('Gagal menyalin, silakan salin manual dari pratinjau'); }
+    catch (e) { toast('Gagal menyalin di browser ini'); }
+  });
+  $('#coSelesai').addEventListener('click', tutupPesan);
+  $('#coBaru').addEventListener('click', () => {
+    Object.assign(P, { item: {}, layout: null, modeLay: null, rancang: null, waktu: null, tanggal: '', fleksibel: false, bantu: false, wilayah: '', catatan: '', langkah: 1 });
+    simpanP();
+    renderKatalog();
+    renderLayout();
+    renderPesanan();
+    keLangkah(1, true);
+    toast('Pesanan baru dimulai');
   });
   /* tombol WA cepat: langsung buka chat dengan salam + pilihan bila ada */
   $$('[data-wa-cepat]').forEach((a) => {
@@ -1050,7 +1235,7 @@
   const pesanSec = $('#pesan');
   function barPesanan() {
     const r = pesanSec.getBoundingClientRect();
-    $('#orderBar').hidden = !daftarPesan().length || (r.top < innerHeight && r.bottom > 0);
+    $('#orderBar').hidden = !daftarPesan().length || !co.hidden || (r.top < innerHeight && r.bottom > 0);
   }
   let rafBar = 0;
   addEventListener('scroll', () => { if (!rafBar) rafBar = requestAnimationFrame(() => { rafBar = 0; barPesanan(); }); }, { passive: true });

@@ -203,7 +203,8 @@ if not os.path.exists(KONF):
         f.write("/* Konfigurasi Ruang Peta. Diisi dari Mode Pemilik (buka situs dengan #kelola). */\nwindow.RP_KONFIG = null;\n")
 
 G = os.path.join(WEB, "assets", "geo")
-geo = {"hero": json.load(open(os.path.join(G, "hero.json"), encoding="utf-8")),
+geo = {"hero": json.load(open(os.path.join(G, "hero_sulbar.json"), encoding="utf-8")),
+       "hero3d": json.load(open(os.path.join(G, "hero3d.json"), encoding="utf-8")),
        "overlay": json.load(open(os.path.join(G, "overlay.json"), encoding="utf-8"))}
 for n in ("desa_pamboborang", "desa_sekitar", "titik_lokasi", "tutupan_lahan_desa", "sungai", "jalan"):
     geo[n] = json.load(open(os.path.join(G, n + ".geojson"), encoding="utf-8"))
