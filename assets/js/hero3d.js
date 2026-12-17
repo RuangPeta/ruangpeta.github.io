@@ -6,7 +6,7 @@
   const stage = document.querySelector('.lm-stage');
   if (!G || !stage) return;
   const root = document.documentElement;
-  const tenang = () => root.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tenang = () => root.dataset.motion === 'off' || 'jeda' in root.dataset || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bisaGL = (() => {
     try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); }
     catch (e) { return false; }
@@ -95,12 +95,15 @@
       el.className = 'l3 ' + kelas;
       el.innerHTML = html;
       lab.appendChild(el);
-      titik.push({ el, v: new T.Vector3(keX(lon), keY(lat), LANTAI + elevasi(lon, lat) * SKALA_Z + (angkat || 0.06)) });
+      /* prioritas: makin kecil makin penting; label penting ditempatkan dulu saat menghindari tabrakan */
+      const prio = /prov\b/.test(kelas) && /kota/.test(kelas) ? 0 : /kota/.test(kelas) ? 1 : /kab/.test(kelas) ? 2 : /prov/.test(kelas) ? 3 : 4;
+      titik.push({ el, prio, geser: null, v: new T.Vector3(keX(lon), keY(lat), LANTAI + elevasi(lon, lat) * SKALA_Z + (angkat || 0.06)) });
     };
     const aman = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     (G.wilayah || []).forEach((w) => tambahTitik(w.lon, w.lat, w.jenis === 'laut' ? 'l3-laut' : 'l3-prov', aman(w.t), w.jenis === 'laut' ? 0.02 : 0.2));
     G.label.forEach((k) => tambahTitik(k.lon, k.lat, 'l3-kab', aman(String(k.nama).toUpperCase()), 0.12));
     G.kota.forEach((k) => tambahTitik(k.lon, k.lat, 'l3-kota' + (k.prov ? ' prov' : ''), k.prov ? `<i></i><span>${aman(k.nama)}</span>` : '<i></i>'));
+    titik.sort((a, b) => a.prio - b.prio);
 
     /* legenda ketinggian & petunjuk */
     const leg = document.createElement('div');
@@ -200,11 +203,19 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) jalan(); });
     let berjalan = false;
     const v = new T.Vector3();
+    /* jam animasi hanya berjalan saat gerak aktif, jadi setelah dijeda gerakan berlanjut mulus tanpa lompatan */
+    let jam = 0, lalu = 0;
+    const ditempatkan = [];
+    const tabrak = (a) => ditempatkan.some((b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]);
     function gambar(now) {
-      const t = (now - t0) / 1000, gerak = !tenang();
+      const gerak = !tenang();
+      const dt = lalu ? Math.min(0.1, (now - lalu) / 1000) : 0;
+      lalu = now;
+      if (gerak && siap) jam += dt;
+      const t = jam;
       ukur();
       /* pegunungan tumbuh saat pertama tampil */
-      const naik = gerak ? Math.min(1, (siap ? t : 0) / 2.6) : 1;
+      const naik = gerak ? Math.min(1, t / 2.6) : 1;
       darat.scale.z = 0.04 + 0.96 * (1 - Math.pow(1 - naik, 3));
       if (!seret && performance.now() - diamSejak > 2500) { uTheta *= 0.985; uPhi *= 0.985; }
       let theta = (gerak ? Math.sin(t * 0.11) * 0.15 : 0) + uTheta;
@@ -230,18 +241,33 @@
         lautPos.needsUpdate = true;
       }
       renderer.render(scene, camera);
-      /* posisikan label */
+      /* posisikan label: yang penting dulu; label yang bertabrakan digeser ke atas/bawah, bila tetap bertabrakan disembunyikan */
+      ditempatkan.length = 0;
       titik.forEach((p) => {
         v.copy(p.v);
         v.z *= darat.scale.z;
         darat.localToWorld(v);
         v.project(camera);
         const px = (v.x + 1) / 2 * lebarK, py = (1 - v.y) / 2 * tinggiK;
-        if (!p.w) p.w = p.el.offsetWidth || 0;
+        if (!p.w) { p.w = p.el.offsetWidth || 0; p.h = p.el.offsetHeight || 12; }
+        const kota = p.prio <= 1;
         /* label yang mendekati tepi panel disembunyikan agar tidak terpotong */
-        const sisi = Math.max(14, (p.el.classList.contains('l3-kota') ? 0 : p.w / 2) + 8);
-        const tampak = v.z < 1 && px > sisi && px < lebarK - sisi && py > 18 && py < tinggiK - 14;
-        p.el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
+        const sisi = Math.max(14, (kota ? 0 : p.w / 2) + 8);
+        let tampak = v.z < 1 && px > sisi && px < lebarK - sisi && py > 18 && py < tinggiK - 14;
+        let dx = 0, dy = 0;
+        if (tampak) {
+          const kotak = ([ox, oy]) => (kota ? [px - 7, py + oy - p.h / 2, px - 7 + p.w, py + oy + p.h / 2] : [px + ox - p.w / 2 - 3, py + oy - p.h / 2 - 1, px + ox + p.w / 2 + 3, py + oy + p.h / 2 + 1]);
+          const l = p.h + 3, s = p.w * 0.4;
+          /* posisi yang dipakai di bingkai sebelumnya dicoba lebih dulu agar label tidak melompat-lompat */
+          const coba = p.prio === 2 ? [p.geser || [0, 0], [0, 0], [0, -l], [0, l], [-s, 0], [s, 0], [0, -2 * l], [0, 2 * l], [-s, -l], [s, l]] : [[0, 0]];
+          const pilih = coba.find((o) => {
+            const k = kotak(o);
+            return k[0] > 4 && k[2] < lebarK - 4 && !tabrak(k);
+          });
+          if (pilih === undefined && !kota) tampak = false;
+          else { [dx, dy] = pilih || [0, 0]; p.geser = [dx, dy]; ditempatkan.push(kotak([dx, dy])); }
+        }
+        p.el.style.transform = `translate(${(px + dx).toFixed(1)}px, ${(py + dy).toFixed(1)}px)`;
         p.el.style.opacity = tampak && naik > 0.6 ? 1 : 0;
       });
       infoKursor();
@@ -251,11 +277,13 @@
       gambar(now);
       if (tenang() && siap && performance.now() - t0 > 3000 && !seret && !posisiKursor) {
         berjalan = false;   // gerak dimatikan: cukup gambar ulang saat ada interaksi
+        lalu = 0;
         return;
       }
       requestAnimationFrame(putar);
     }
     function jalan() { if (!berjalan) { berjalan = true; requestAnimationFrame(putar); } }
+    document.addEventListener('rp-gerak', jalan);
     kanvas.addEventListener('pointermove', jalan);
     kanvas.addEventListener('pointerdown', jalan);
     jalan();

@@ -13,7 +13,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* abaikan */ } },
   };
-  const tenang = () => root.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tenang = () => root.dataset.motion === 'off' || 'jeda' in root.dataset || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pengali = () => (root.dataset.motion === 'soft' ? 0.55 : 1);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ikon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -33,7 +33,7 @@
   };
 
   /* ------------------------------------------------------------------ konfigurasi */
-  const BAWAAN_TAMPILAN = { preset: 'pesisir', primary: '#2E8C82', accent: '#E8772E', mode: 'light', font: 'jakarta', scale: 1, radius: 'sedang', motion: 'full', pattern: true };
+  const BAWAAN_TAMPILAN = { preset: 'pesisir', primary: '#277B72', accent: '#E8772E', mode: 'light', font: 'jakarta', scale: 1, radius: 'sedang', motion: 'full', pattern: true };
   function bawaan() {
     return {
       versi: 2, wa: RP.wa, waTampil: RP.waTampil, pinHash: cyrb53('rp:ruangpeta'),
@@ -127,6 +127,13 @@
   });
   menu.addEventListener('click', (e) => {
     if (e.target.closest('a')) { menu.classList.remove('open'); btnMenu.setAttribute('aria-expanded', 'false'); }
+  });
+  /* menu ponsel bisa ditutup dengan Escape; fokus kembali ke tombol menu */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !menu.classList.contains('open')) return;
+    menu.classList.remove('open');
+    btnMenu.setAttribute('aria-expanded', 'false');
+    btnMenu.focus();
   });
   const navLinks = $$('.main-nav a');
   const navIO = new IntersectionObserver((ents) => {
@@ -613,7 +620,8 @@
   function renderPorto() {
     const daftar = portoList(), tampil = daftar.slice(0, batasPorto);
     const wadah = $('#porto');
-    const nKol = Math.max(1, Math.min(4, Math.floor((wadah.clientWidth + 16) / 256)));
+    /* di ponsel tetap dua kolom agar galeri tidak memanjang menjadi satu deret gambar besar */
+    const nKol = Math.max(wadah.clientWidth >= 300 ? 2 : 1, Math.min(4, Math.floor((wadah.clientWidth + 16) / 256)));
     const kol = Array.from({ length: nKol }, () => ({ h: 0, html: '' }));
     tampil.forEach((p, i) => {
       const tw = 720, th = Math.round(720 * (p.h || 1) / (p.w || 1));
@@ -934,13 +942,13 @@
   function renderLayMode() {
     const daftar = layoutTampil();
     const MODE = [
-      { id: 'serahkan', ikon: 'sparkle', nama: 'Serahkan ke Ruang Peta', desk: 'Kami pilihkan layout yang paling cocok untuk jenis peta Anda.', harga: 'Tanpa biaya tambahan', tag: 'Paling mudah' },
+      { id: 'serahkan', ikon: 'user', nama: 'Serahkan ke Ruang Peta', desk: 'Kami pilihkan layout yang paling cocok untuk jenis peta Anda.', harga: 'Tanpa biaya tambahan', tag: 'Paling mudah' },
       { id: 'contoh', ikon: 'grid', nama: 'Pilih dari contoh', desk: `${daftar.length} layout siap pakai. Lihat gambarnya dulu, lalu pilih.`, harga: 'Biaya sesuai layout' },
       { id: 'kustom', ikon: 'pencil', nama: 'Rancang sendiri', desk: 'Atur posisi panel, foto lokasi, QR, dan gaya warna.', harga: labelHargaLayout(K.hargaRancang) },
     ];
     $('#layMode').innerHTML = MODE.map((m) => `<button type="button" class="opt besar" role="radio" aria-checked="${P.modeLay === m.id}" data-mode-lay="${m.id}">
-      <span class="opt-ic">${ikon(m.ikon)}</span><span class="opt-tx"><b>${m.nama}</b><small>${esc(m.desk)}</small><em>${esc(m.harga)}</em></span>
-      ${m.tag ? `<span class="opt-tag">${m.tag}</span>` : ''}<span class="ck">${ikon('check')}</span></button>`).join('');
+      <span class="opt-ic">${ikon(m.ikon)}</span><span class="opt-tx"><b>${m.nama}</b>${m.tag ? `<span class="opt-tag">${m.tag}</span>` : ''}<small>${esc(m.desk)}</small><em>${esc(m.harga)}</em></span>
+      <span class="ck">${ikon('check')}</span></button>`).join('');
     $('#layContoh').hidden = P.modeLay !== 'contoh';
     $('#layKustom').hidden = P.modeLay !== 'kustom';
     if (valid(2)) $('#err2').hidden = true;
@@ -962,7 +970,7 @@
     $('#layPick').innerHTML = layoutTampil().map((l) => {
       const cek = P.modeLay === 'contoh' && P.layout === l.id;
       return `<div class="opt lay-opt" role="radio" tabindex="0" aria-checked="${cek}" data-pilih-lay="${esc(l.id)}">
-        <span class="opt-im">${l.img ? `<img src="${gbr(l.img, true)}" alt="" loading="lazy">` : ikon('grid')}</span>
+        <span class="opt-im">${l.img ? `<img src="${gbr(l.img, true)}" alt="" loading="lazy" width="720" height="500">` : ikon('grid')}</span>
         <span class="opt-tx"><b>${esc(l.nama)}</b><em>${labelHargaLayout(l.harga)}</em></span>
         ${l.img ? `<button type="button" class="opt-zoom" data-lihat-lay="${esc(l.id)}" aria-label="Perbesar ${esc(l.nama)}">${ikon('expand')}</button>` : ''}
         <span class="ck">${ikon('check')}</span></div>`;
@@ -1001,7 +1009,7 @@
     if (inp.value !== (P.fleksibel ? '' : P.tanggal)) inp.value = P.fleksibel ? '' : (P.tanggal || '');
     $('#tglCepat').innerHTML = CEPAT.map((c) => {
       const on = c.id === 'bebas' ? !!P.fleksibel : (!P.fleksibel && P.tanggal === tambahHari(c.n));
-      return `<button type="button" role="radio" aria-checked="${on}" data-cepat="${c.id}">${c.id === 'bebas' ? ikon('sparkle') : ikon('calendar')}${c.t}</button>`;
+      return `<button type="button" role="radio" aria-checked="${on}" data-cepat="${c.id}">${ikon('calendar')}${c.t}</button>`;
     }).join('');
     const sisa = P.fleksibel ? null : sisaHari(), w = waktuAktif(), cepat = paketTercepat();
     $('#tierPick').innerHTML = K.waktu.map((t) => {
@@ -1203,7 +1211,10 @@
   const pesanSec = $('#pesan');
   function barPesanan() {
     const r = pesanSec.getBoundingClientRect();
-    $('#orderBar').hidden = !daftarPesan().length || !co.hidden || (r.top < innerHeight && r.bottom > 0);
+    const sembunyi = !daftarPesan().length || !co.hidden || (r.top < innerHeight && r.bottom > 0);
+    $('#orderBar').hidden = sembunyi;
+    /* saat bilah pesanan tampil, tombol WhatsApp melayang naik agar tidak menutupi tombol "Lanjutkan" */
+    document.body.classList.toggle('ada-bar', !sembunyi);
   }
   let rafBar = 0;
   addEventListener('scroll', () => { if (!rafBar) rafBar = requestAnimationFrame(() => { rafBar = 0; barPesanan(); }); }, { passive: true });
@@ -1235,7 +1246,7 @@
 
   /* ------------------------------------------------------------------ tampilan (dari konfigurasi) */
   const PRESET = [
-    { id: 'pesisir', nama: 'Pesisir', p: '#2E8C82', a: '#E8772E' },
+    { id: 'pesisir', nama: 'Pesisir', p: '#277B72', a: '#E8772E' },
     { id: 'hutan', nama: 'Hutan', p: '#4C8C5A', a: '#D9A441' },
     { id: 'samudra', nama: 'Samudra', p: '#3478B8', a: '#F08A5D' },
     { id: 'senja', nama: 'Senja', p: '#C8693F', a: '#2E8C82' },
@@ -1247,19 +1258,50 @@
     const c = String(hex).replace('#', '').match(/.{2}/g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   }
+  const rasio = (a, b) => { const x = luminans(a), y = luminans(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const gelapkan = (hex) => '#' + String(hex).replace('#', '').match(/.{2}/g).map((h) => Math.round(parseInt(h, 16) * 0.94).toString(16).padStart(2, '0')).join('');
+  /* warna utama dipakai sebagai latar tombol: teks di atasnya wajib terbaca (WCAG AA 4,5:1).
+     Bila putih maupun gelap tidak cukup kontras, warna digelapkan sedikit demi sedikit sampai lolos. */
+  function warnaTombol(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return ['#277B72', '#FFFFFF'];
+    if (rasio(hex, '#FFFFFF') >= 4.5) return [hex, '#FFFFFF'];
+    if (rasio(hex, '#1E2326') >= 4.5) return [hex, '#1E2326'];
+    let h = hex;
+    for (let i = 0; i < 30 && rasio(h, '#FFFFFF') < 4.5; i++) h = gelapkan(h);
+    return [h, '#FFFFFF'];
+  }
   function terapkanTampilan() {
     const S = K.tampilan;
-    root.style.setProperty('--primary', S.primary);
+    const [utama, diAtasUtama] = warnaTombol(S.primary);
+    root.style.setProperty('--primary', utama);
     root.style.setProperty('--accent', S.accent);
-    root.style.setProperty('--on-primary', luminans(S.primary) > 0.42 ? '#1E2326' : '#FFFFFF');
+    root.style.setProperty('--on-primary', diAtasUtama);
     root.style.setProperty('--text-scale', S.scale);
     root.dataset.mode = S.mode === 'auto' ? (mqGelap.matches ? 'dark' : 'light') : S.mode;
     root.dataset.font = S.font;
     root.dataset.radius = S.radius;
     root.dataset.motion = S.motion;
     root.dataset.pattern = S.pattern ? 'on' : 'off';
-    $('meta[name="theme-color"]').content = S.primary;
+    $('meta[name="theme-color"]').content = utama;
+    aturTombolJeda();
   }
+
+  /* tombol jeda animasi peta hidup (animasi berjalan terus, jadi pengunjung harus bisa menghentikannya) */
+  const kurangiGerak = matchMedia('(prefers-reduced-motion: reduce)');
+  function aturJeda(jeda, simpan) {
+    if (jeda) root.dataset.jeda = ''; else delete root.dataset.jeda;
+    const t = $('#lmJeda');
+    if (t) { t.classList.toggle('dijeda', jeda); t.querySelector('span').textContent = jeda ? 'Putar animasi' : 'Jeda animasi'; }
+    if (simpan) store.set('rp-jeda', jeda);
+    if (!jeda) document.dispatchEvent(new Event('rp-gerak'));
+  }
+  function aturTombolJeda() {
+    const t = $('#lmJeda');
+    if (t) t.hidden = root.dataset.motion === 'off' || kurangiGerak.matches;
+  }
+  kurangiGerak.addEventListener('change', aturTombolJeda);
+  $('#lmJeda')?.addEventListener('click', () => aturJeda(!('jeda' in root.dataset), true));
+  if (store.get('rp-jeda', false)) aturJeda(true, false);
   mqGelap.addEventListener('change', () => { if (K.tampilan.mode === 'auto') terapkanTampilan(); });
 
   /* ------------------------------------------------------------------ render semua & API untuk mode pemilik */
