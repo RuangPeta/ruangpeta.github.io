@@ -40,6 +40,14 @@
       return (c < 0 || r < 0 || c >= W || r >= H) ? -1 : r * W + c;
     };
     const elevasi = (lon, lat) => { const i = sel(lon, lat); return i < 0 ? 0 : tinggi[i]; };
+    /* angka ketinggian yang dibaca pengunjung: DEMNAS di titik itu. null = di luar grid DEMNAS */
+    const D = G.halus, demnas = D ? b64(D.tinggi, Uint16Array) : null;
+    const tinggiDem = (lon, lat) => {
+      if (!D) return null;
+      const c = Math.floor((lon - D.lon0) / D.sel), r = Math.floor((D.lat1 - lat) / D.sel);
+      const z = c < 0 || r < 0 || c >= D.w || r >= D.h ? D.kosong : demnas[r * D.w + c];
+      return z === D.kosong ? null : z;
+    };
     // berapa kali tinggi dibesarkan dibanding skala datar
     const kaliTinggi = Math.round(((G.lon1 - G.lon0) * 111320 / LEBAR) * SKALA_Z);
 
@@ -121,7 +129,7 @@
     /* legenda ketinggian & petunjuk */
     const leg = document.createElement('div');
     leg.className = 'lm-leg';
-    leg.innerHTML = `<b>Ketinggian</b><i style="background:linear-gradient(90deg,${G.stop.map((s) => s[1]).join(',')})"></i><span>0 m</span><span>${angka(G.maks)} m</span>`;
+    leg.innerHTML = `<b>Ketinggian</b><i style="background:linear-gradient(90deg,${G.stop.map(([z, c]) => `${c} ${(z / G.maks * 100).toFixed(1)}%`).join(',')})"></i><span>0 m</span><span>${angka(G.maks)} m</span>`;
     stage.appendChild(leg);
     const petunjuk = document.createElement('div');
     petunjuk.className = 'lm-hint';
@@ -222,10 +230,11 @@
       const lokal = darat.worldToLocal(kena.point.clone());
       const lon = G.lon0 + (lokal.x + LEBAR / 2) / LEBAR * (G.lon1 - G.lon0);
       const lat = G.lat0 + (lokal.y + PANJANG / 2) / PANJANG * (G.lat1 - G.lat0);
-      const i = sel(lon, lat), z = i < 0 ? 0 : tinggi[i], k = i < 0 ? 0 : kabGrid[i];
-      koord.textContent = `${dms(lat, 'LU', 'LS')} · ${dms(lon, 'BT', 'BB')}${z > 0 ? ' · ' + angka(z) + ' m' : ''}`;
-      tip.textContent = z <= 0 ? 'Laut' : k ? `Kab. ${G.kabNama[k - 1]}${(window.RP_CUACA || {})[G.kabNama[k - 1]] ? ` · ${Math.round(window.RP_CUACA[G.kabNama[k - 1]].suhu)}°, ${window.RP_CUACA[G.kabNama[k - 1]].teks.toLowerCase()}` : ''} · ${angka(z)} m dpl` : `Di luar Sulawesi Barat · ${angka(z)} m dpl`;
-      if (p.ketuk && z > 0 && k) document.dispatchEvent(new CustomEvent('rp:kab', { detail: G.kabNama[k - 1] }));
+      const i = sel(lon, lat), k = i < 0 ? 0 : kabGrid[i], dem = k ? tinggiDem(lon, lat) : null, laut = dem === null && (i < 0 || tinggi[i] <= 0);
+      const z = dem !== null ? dem : i < 0 ? 0 : tinggi[i];
+      koord.textContent = `${dms(lat, 'LU', 'LS')} · ${dms(lon, 'BT', 'BB')}${laut || !k ? '' : ' · ' + angka(z) + ' m'}`;
+      tip.textContent = laut ? 'Laut' : k ? `Kab. ${G.kabNama[k - 1]}${(window.RP_CUACA || {})[G.kabNama[k - 1]] ? ` · ${Math.round(window.RP_CUACA[G.kabNama[k - 1]].suhu)}°, ${window.RP_CUACA[G.kabNama[k - 1]].teks.toLowerCase()}` : ''} · ${angka(z)} m dpl` : `Di luar Sulawesi Barat · sekitar ${angka(Math.round(z / 50) * 50)} m dpl`;
+      if (p.ketuk && !laut && k) document.dispatchEvent(new CustomEvent('rp:kab', { detail: G.kabNama[k - 1] }));
       tip.style.left = `${p.x}px`;
       tip.style.top = `${p.y - 8}px`;
       tip.hidden = false;

@@ -1164,3 +1164,9 @@ body.co-buka { overflow: hidden; }
 .co-pane > *, .tanya-daftar > *, .co-blok > *, .of-grid > *, .mhs > * { min-width: 0; }
 .co-pane .of-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 .co-pane .fld input:not([type="checkbox"], [type="radio"]), .co-pane .fld textarea { width: 100%; min-width: 0; }
+/* harga peta program KKN: baru tampil setelah formulir lengkap */
+.card .price.nanti b, .pick-row > b.nanti { font-family: inherit; font-size: .84rem; font-weight: 500; color: var(--muted); }
+.co-total b.nanti, .sum-total b.nanti { font-size: 1rem; }
+.cr-h.nanti, .rc b.nanti, .sum-row > b.nanti { font-family: inherit; font-size: .84rem; font-weight: 500; }
+.rc.total b.nanti { font-size: .95rem; font-weight: 600; }
+@media (max-width: 400px) { .co-total b.nanti { font-size: .88rem; } }

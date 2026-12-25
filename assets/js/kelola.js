@@ -324,9 +324,9 @@
   function tabHarga(body) {
     const nama = (i) => FAKTOR[i][0];
     const pilihan = (i, j, v) => [9, 8, 7, 6, 5, 4, 3, 2, 1, -2, -3, -4, -5, -6, -7, -8, -9].map((n) => `<option value="${n}"${n === v ? ' selected' : ''}>${n === 1 ? 'Sama penting' : `${nama(n > 0 ? i : j)} ${SKALA[Math.abs(n)]} (${Math.abs(n)})`}</option>`).join('');
-    const s = el('section', 'kl-sec', `<h3>Batas harga satu peta</h3><p>Harga setiap pesanan dihitung di antara dua angka ini menurut jawaban pelanggan.</p>
-      <div class="kl-tools">${[['min', 'Harga terendah'], ['max', 'Harga tertinggi']].map(([k, n]) => `<label class="kl-f"><small>${n}</small><span class="kl-rp"><i>Rp</i><input type="number" min="0" step="5000" inputmode="numeric" data-ahp="${k}" value="${+K().ahp[k]}"></span></label>`).join('')}</div>
-      <p class="err" id="klBatas" hidden>Harga tertinggi harus lebih besar dari harga terendah.</p>
+    const s = el('section', 'kl-sec', `<h3>Batas harga satu peta</h3><p>Harga setiap peta dihitung di antara harga terendah dan tertinggi menurut jawaban pelanggan. Peta di kelompok Khusus Program KKN mulai dari harganya sendiri, dan harganya baru tampil setelah formulir lengkap.</p>
+      <div class="kl-tools">${[['min', 'Harga terendah'], ['minKkn', 'Harga terendah peta program KKN'], ['max', 'Harga tertinggi']].map(([k, n]) => `<label class="kl-f"><small>${n}</small><span class="kl-rp"><i>Rp</i><input type="number" min="0" step="5000" inputmode="numeric" data-ahp="${k}" value="${+(K().ahp[k] ?? APP.bawaan().ahp[k])}"></span></label>`).join('')}</div>
+      <p class="err" id="klBatas" hidden>Harga tertinggi harus lebih besar dari harga terendah, dan harga peta program KKN tidak boleh di bawah harga terendah.</p>
       <h3>Bobot tiap faktor</h3><p>Makin besar bobotnya, makin besar pengaruhnya ke harga.</p><div id="klBobot"></div>
       <h3>Mana yang lebih penting?</h3><p>Bandingkan dua faktor: mana yang lebih membuat pekerjaan berat atau mahal?</p>
       ${K().ahp.m.map((r, i) => `<details class="kl-det"><summary>${nama(i)}: ${FAKTOR[i][1]}</summary><div class="kl-tools">${r.map((v, k) => { const j = i + 1 + k; return `<label class="kl-f full"><small>${nama(i)} atau ${nama(j).toLowerCase()}?</small><select data-i="${i}" data-k="${k}">${pilihan(i, j, v >= 1 ? Math.round(v) : -Math.round(1 / v))}</select></label>`; }).join('')}</div></details>`).join('')}
@@ -341,10 +341,10 @@
     s.addEventListener('input', (e) => {
       const d = e.target.dataset;
       if (d.ahp) {
-        const a = +$('[data-ahp="min"]', s).value, b = +$('[data-ahp="max"]', s).value, salah = !(a >= 0 && b > a);
+        const a = +$('[data-ahp="min"]', s).value, b = +$('[data-ahp="max"]', s).value, kkn = +$('[data-ahp="minKkn"]', s).value, salah = !(a >= 0 && b > a && kkn >= a);
         $('#klBatas').hidden = !salah;
         if (salah) return;
-        K().ahp.min = a; K().ahp.max = b;
+        K().ahp.min = a; K().ahp.max = b; K().ahp.minKkn = kkn;
       } else if (d.k !== undefined) {
         const v = +e.target.value;
         K().ahp.m[d.i][d.k] = v > 0 ? v : -1 / v;

@@ -137,13 +137,16 @@
   const tingkatIsi = (n) => Math.min(3, Math.ceil((n + 1) / 2) - 1);
   const batasKelas = (x, k) => { const [a, b] = ATURAN.kelas[jenisPeta(x)]; return Math.min(b, Math.max(a, k)); };
   const kelasPeta = (x) => batasKelas(x, 1 + tingkatIsi(dipilih(x, 'info').length) + (pilihanPeta(x, 'rinci') ? P.isi.rinci || 0 : 0));
+  /* biaya tetap di luar faktor: tambahan peta itu sendiri, dan harga dasar peta program KKN (minKkn) yang lebih tinggi dari min */
+  const dasarKkn = () => (Number.isFinite(+K.ahp.minKkn) ? +K.ahp.minKkn : RP.opsi.ahp.minKkn) - K.ahp.min;
+  const biayaTetap = (x) => (+x.tambah || 0) + (x.kat === 'kkn' ? dasarKkn() : 0);
   function hargaPeta(x) {
     const s = P.isi, d = pilihanPeta(x, 'pilihGambar').length > 0;
-    return hargaAhp(nilaiFaktor(jenisPeta(x), kelasPeta(x), dipilih(x, 'digit').length, s.luas || 0, d ? s.data || 0 : 0, hariCepat(), s.klien || 0)) + (+x.tambah || 0);
+    return hargaAhp(nilaiFaktor(jenisPeta(x), kelasPeta(x), dipilih(x, 'digit').length, s.luas || 0, d ? s.data || 0 : 0, hariCepat(), s.klien || 0)) + biayaTetap(x);
   }
   /* harga terendah dan tertinggi satu peta, dicari dari semua jawaban yang mungkin */
   function rentangPeta(x) {
-    const j = jenisPeta(x), g = pilihanPeta(x, 'pilihGambar').length, t = +x.tambah || 0, h = ATURAN.hari;
+    const j = jenisPeta(x), g = pilihanPeta(x, 'pilihGambar').length, t = biayaTetap(x), h = ATURAN.hari;
     const bawah = batasKelas(x, 1), atas = batasKelas(x, 1 + tingkatIsi(pilihanPeta(x, 'pilihIsi').length) + (pilihanPeta(x, 'rinci') ? 2 : 0)), kunci = [j, g, atas].join();
     if (!RENTANG[kunci]) {
       let min = Infinity, max = 0;
@@ -202,23 +205,27 @@
   /* di bawah 7 hari faktor tenggat mulai menaikkan harga */
   const hariCepat = () => (P.fleksibel || !P.tanggal || !daftarPesan().length ? 0 : Math.max(0, BATAS_CEPAT - Math.max(sisaHari(), hariMinimal())));
   const lengkap = () => [1, 2, 3, 4].every((n) => valid(n));
+  /* harga peta program KKN baru ditampilkan setelah semua langkah formulir terisi */
+  const hargaTutup = () => adaKkn() && !lengkap();
+  const NANTI = 'Muncul di akhir', NANTI_KET = 'Harga peta program KKN muncul setelah semua isian formulir lengkap.';
   /* harga berjalan: pertanyaan yang belum dijawab dihitung paling murah, lalu naik mengikuti pilihan. siap = semua langkah terisi */
   const namaLayout = (l) => `Layout ${l.nama}${biayaLayout(l) && l.id !== 'kustom' ? (P.qr ? ', dengan kode QR' : ', tanpa kode QR') : ''}`;
   function hitung() {
-    const rows = daftarPesan(), n = jumlahPeta(), siap = rows.length > 0 && lengkap(), l = layoutAktif(), u = ukuranAktif(), tambahan = [];
+    const rows = daftarPesan(), n = jumlahPeta(), siap = rows.length > 0 && lengkap(), tutup = hargaTutup(), l = layoutAktif(), u = ukuranAktif(), tambahan = [];
     const kali = (nama, q) => `${nama}${q > 1 ? ' × ' + q : ''}`;
-    const peta = rows.map(({ x, q }) => { return { label: kali(x.nama, q), nilai: hargaPeta(x) * q }; });
+    const peta = rows.map(({ x, q }) => { const nilai = hargaPeta(x) * q; return { label: kali(x.nama, q), nilai, teks: tutup && x.kat === 'kkn' ? NANTI : rupiah(nilai) }; });
     const nLay = rows.reduce((a, { q }) => a + q, 0);
     if (biayaLayout(l) && nLay) tambahan.push({ label: kali(namaLayout(l), nLay), nilai: biayaLayout(l) * nLay });
     if (u && +u.tambah) tambahan.push({ label: kali(`Ukuran ${u.nama}`, n), nilai: +u.tambah * n });
     formatAktif().forEach((f) => { if (+f.harga) { const q = f.per === 'peta' ? n : 1; tambahan.push({ label: kali(f.nama, q), nilai: +f.harga * q }); } });
-    return { peta, tambahan, n, nk: jumlahKhusus(), siap, total: peta.concat(tambahan).reduce((a, b) => a + b.nilai, 0) };
+    return { peta, tambahan, n, nk: jumlahKhusus(), siap, tutup, total: peta.concat(tambahan).reduce((a, b) => a + b.nilai, 0) };
   }
   const ribu = (v) => (v / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 });
   const teksRentang = (a, b) => (b >= 1e6 ? `${rupiah(a)} – ${Math.round(b).toLocaleString('id-ID')}` : `Rp ${ribu(a)} – ${ribu(b)}k`);
-  const teksHarga = (x) => { const r = rentangPeta(x); return teksRentang(r.min, r.max); };
-  const labelTotal = (h) => (h.siap || !h.peta.length ? 'Harga pesanan' : 'Harga sementara');
-  const teksTotal = (h) => (!h.peta.length ? (h.nk || P.bantu ? 'Konsultasi' : 'Rp 0') : rupiah(h.total) + (h.nk ? ' + menyusul' : ''));
+  /* di menu dan daftar peta: kisaran harga, kecuali peta program KKN */
+  const teksHarga = (x, kkn) => { if (x.kat === 'kkn') return kkn; const r = rentangPeta(x); return teksRentang(r.min, r.max); };
+  const labelTotal = (h) => (h.siap || h.tutup || !h.peta.length ? 'Harga pesanan' : 'Harga sementara');
+  const teksTotal = (h) => (!h.peta.length ? (h.nk || P.bantu ? 'Konsultasi' : 'Rp 0') : h.tutup ? NANTI : rupiah(h.total) + (h.nk ? ' + menyusul' : ''));
 
   /* ------------------------------------------------------------------ reveal */
   const io = new IntersectionObserver((ents) => {
@@ -377,7 +384,7 @@
   function renderLayanan() {
     $('#svcGrid').innerHTML = katTampil().map((k, i) => {
       const daftar = katalogTampil().filter((x) => x.kat === k.id);
-      const r = daftar.map(rentangPeta), kisaran = r.length ? ' · ' + teksRentang(Math.min(...r.map((v) => v.min)), Math.max(...r.map((v) => v.max))) : '';
+      const r = daftar.filter((x) => x.kat !== 'kkn').map(rentangPeta), kisaran = r.length ? ' · ' + teksRentang(Math.min(...r.map((v) => v.min)), Math.max(...r.map((v) => v.max))) : '';
       return `<button class="svc in" data-kat="${esc(k.id)}" style="--c:${esc(k.warna)};--i:${i % 4}">
         <span class="ic">${ikon(k.ikon || 'layers')}</span><h3>${esc(k.nama)}</h3><p>${esc(k.ringkas)}</p>
         <span class="n">${daftar.length} jenis peta${kisaran} ${ikon('arrow')}</span></button>`;
@@ -435,7 +442,7 @@
         <h3>${esc(x.nama)}</h3>
         <p class="f">${esc(x.fungsi)}</p>
         <div class="meta">${x.skala ? `<span>${esc(x.skala)}</span>` : ''}${x.kesulitan ? `<span class="lv-${esc(x.kesulitan)}">${esc(x.kesulitan)}</span>` : ''}</div>
-        <p class="price"><b>${teksHarga(x)}</b></p>
+        <p class="price${x.kat === 'kkn' ? ' nanti' : ''}"><b>${teksHarga(x, 'Harga muncul setelah formulir diisi')}</b></p>
         <details><summary>Detail</summary><dl>
           <dt>Isi peta</dt><dd>${esc(x.isi || '-')}</dd><dt>Data &amp; sumber</dt><dd>${esc(x.data || '-')}</dd><dt>Software</dt><dd>${esc(x.software || '-')}</dd>
         </dl></details>
@@ -1156,7 +1163,7 @@
   /* langkah 1: peta */
   let pickKat = 'semua';
   function renderCart() {
-    const rows = daftarPesan();
+    const rows = daftarPesan(), tutup = hargaTutup();
     const khusus = P.khusus.map((x, i) => `<div class="cart-row" style="--c:var(--accent)"><i class="dot"></i>
         <div class="cr-n"><b>${esc(x.n)}</b><small>Permintaan khusus${x.k ? ' · ' + esc(x.k) : ''}</small></div>
         <div class="qty" role="group" aria-label="Jumlah ${esc(x.n)}">
@@ -1171,7 +1178,7 @@
         <div class="qty" role="group" aria-label="Jumlah ${esc(x.nama)}">
           <button type="button" data-qty="-1" data-id="${esc(x.id)}" aria-label="Kurangi jumlah">−</button><span aria-live="polite">${q}</span>
           <button type="button" data-qty="1" data-id="${esc(x.id)}" aria-label="Tambah jumlah">+</button></div>
-        <b class="cr-h">${rupiah(hargaPeta(x) * q)}</b>
+        ${tutup && x.kat === 'kkn' ? `<b class="cr-h nanti">${NANTI}</b>` : `<b class="cr-h">${rupiah(hargaPeta(x) * q)}</b>`}
         <button type="button" class="icon-btn sm" data-hapus="${esc(x.id)}" aria-label="Hapus ${esc(x.nama)}">${ikon('trash')}</button></div>`;
     }).join('') + khusus + '<p class="cart-tips">Butuh peta yang sama untuk beberapa wilayah? Ubah jumlahnya dengan tombol − / +.</p>'
       : `<p class="cart-kosong">${P.bantu ? 'Anda minta dibantu memilih jenis peta. Boleh tetap menambah peta dari daftar di bawah.' : 'Belum ada peta. Pilih dari daftar <b>Tambah jenis peta</b> di bawah.'}</p>`;
@@ -1288,7 +1295,7 @@ return `<svg class="ex" viewBox="0 0 130 78" aria-hidden="true"><path d="M8 12 5
     $('#pickList').innerHTML = daftar.length ? daftar.map((x) => {
       const ada = !!P.item[x.id];
       return `<div class="pick-row${ada ? ' ada' : ''}" style="--c:${esc(kat(x.kat).warna)}"><i class="dot"></i>
-        <span class="pr-n">${esc(x.nama)}<small>${esc(kat(x.kat).nama)}</small></span><b>${teksHarga(x)}</b>
+        <span class="pr-n">${esc(x.nama)}<small>${esc(kat(x.kat).nama)}</small></span><b${x.kat === 'kkn' ? ' class="nanti"' : ''}>${teksHarga(x, NANTI)}</b>
         <button type="button" class="btn sm ${ada ? 'btn-primary' : 'btn-ghost'}" data-tambah="${esc(x.id)}" aria-pressed="${ada}">${ikon(ada ? 'check' : 'plus')}${ada ? 'Ditambahkan' : 'Tambah'}</button></div>`;
     }).join('') : `<div class="pick-kosong"><p class="muted small">Peta ini belum ada di daftar, tetapi tetap bisa diminta.</p><button type="button" class="btn btn-ghost sm" data-minta-isi="co">${ikon('plus')}Minta peta ini</button></div>`;
   }
@@ -1453,7 +1460,7 @@ return `<svg class="ex" viewBox="0 0 130 78" aria-hidden="true"><path d="M8 12 5
     if (mahasiswa()) baris.push(`Universitas: ${P.univ.trim() || '-'}`, `NIM: ${P.nim.trim() || '-'}`, `Keperluan: ${adaKkn() || P.kkn ? 'program KKN' : 'tugas kuliah atau penelitian'}`, 'Foto kartu mahasiswa saya kirim setelah pesan ini.');
     if (P.instansi.trim()) baris.push(`Instansi/keperluan: ${P.instansi.trim()}`);
     baris.push(`Wilayah: ${P.wilayah.trim() || '-'}`, '', 'Jenis peta:');
-    if (rows.length) baris.push(...rows.map(({ x, q }, i) => `${i + 1}. ${x.nama}${q > 1 ? ' × ' + q : ''} (${rupiah(hargaPeta(x) * q)})`));
+    if (rows.length) baris.push(...h.peta.map((p, i) => `${i + 1}. ${p.label}${p.teks === NANTI ? '' : ` (${p.teks})`}`));
     P.khusus.forEach((x, i) => { baris.push(`${rows.length + i + 1}. ${x.n}${x.q > 1 ? ' × ' + x.q : ''} (permintaan khusus, harga menyusul)`); if (x.k) baris.push(`   Keterangan: ${x.k}`); });
     if (P.bantu) baris.push(adaPeta() ? '(saya juga minta saran jenis peta lain yang cocok)' : 'Saya belum yakin, mohon dibantu memilihkan jenis peta.');
     if (!adaPeta() && !P.bantu) baris.push('(belum dipilih)');
@@ -1467,20 +1474,20 @@ return `<svg class="ex" viewBox="0 0 130 78" aria-hidden="true"><path d="M8 12 5
     baris.push(`Ukuran: ${u ? u.nama : '-'}`);
     const f = formatAktif();
     baris.push(`Format hasil: ${f.length ? f.map((x) => x.nama).join(', ') : '-'}`);
-    baris.push('', h.peta.length ? `Perkiraan harga: ${rupiah(h.total)}${h.nk ? ' (belum termasuk permintaan khusus)' : ''}` : 'Perkiraan harga: menunggu konsultasi', '(mohon konfirmasi harga akhir)');
+    baris.push('', h.peta.length ? `Perkiraan harga: ${h.tutup ? 'muncul setelah semua isian lengkap' : rupiah(h.total)}${h.nk ? ' (belum termasuk permintaan khusus)' : ''}` : 'Perkiraan harga: menunggu konsultasi', '(mohon konfirmasi harga akhir)');
     if (P.catatan.trim()) baris.push('', `Catatan: ${P.catatan.trim()}`);
     baris.push('', 'Terima kasih.');
     return baris.join('\n');
   }
   function renderRingkas() {
     const h = hitung(), l = layoutAktif(), rows = daftarPesan(), n = h.n;
-    const baris = (nama, nilai, ket) => `<div class="sum-row"><span>${esc(nama)}${ket ? `<small>${esc(ket)}</small>` : ''}</span><b>${esc(nilai)}</b></div>`;
+    const baris = (nama, nilai, ket) => `<div class="sum-row"><span>${esc(nama)}${ket ? `<small>${esc(ket)}</small>` : ''}</span><b${nilai === NANTI ? ' class="nanti"' : ''}>${esc(nilai)}</b></div>`;
     const kosong = (t) => `<div class="sum-row kosong"><span>${esc(t)}</span></div>`;
     const bagian = (judul, ke, isi) => `<div class="sum-sec"><div class="sum-kep"><span>${judul}</span><button type="button" class="link" data-ke="${ke}" aria-label="Ubah ${namaLangkah(ke).toLowerCase()}">Ubah</button></div>${isi}</div>`;
     const harga = (v) => (+v ? rupiah(v) : 'Termasuk');
     const kali = (v) => (n > 1 && +v ? `${rupiah(v)} × ${n} peta` : '');
     const html = [];
-    let isiPeta = h.peta.map((p) => baris(p.label, rupiah(p.nilai))).join('');
+    let isiPeta = h.peta.map((p) => baris(p.label, p.teks)).join('');
     isiPeta += P.khusus.map((x) => baris(x.n + (x.q > 1 ? ' × ' + x.q : ''), 'Menyusul', 'Permintaan khusus')).join('');
     if (P.bantu) isiPeta += baris('Minta dibantu memilih', 'Konsultasi');
     html.push(bagian(`Peta${n ? ` (${n})` : ''}`, 1, isiPeta || kosong('Belum dipilih')));
@@ -1501,9 +1508,10 @@ return `<svg class="ex" viewBox="0 0 130 78" aria-hidden="true"><path d="M8 12 5
     $('#sumN').textContent = n ? `${n} peta${h.nk ? ' · harga permintaan khusus menyusul' : ''}` : (P.bantu ? 'harga setelah konsultasi' : 'belum ada peta');
     $('#sumTotal').textContent = totalTeks;
     $('#coTotal').textContent = totalTeks;
-    $('#sumCatatan').textContent = h.siap || !h.peta.length ? K.catatanHarga || '' : 'Harga bertambah sesuai pilihan Anda.';
+    [$('#sumTotal'), $('#coTotal')].forEach((b) => b.classList.toggle('nanti', h.tutup));
+    $('#sumCatatan').textContent = h.tutup ? NANTI_KET : h.siap || !h.peta.length ? K.catatanHarga || '' : 'Harga bertambah sesuai pilihan Anda.';
     $('#obCount').textContent = n;
-    $('#obTotal').textContent = totalTeks;
+    $('#obTotal').textContent = h.tutup ? 'harga muncul di akhir' : totalTeks;
     const pesan = susunPesan();
     $('#waPreview').textContent = pesan;
     $('#kirimWA').href = waLink(pesan);
@@ -1514,14 +1522,14 @@ return `<svg class="ex" viewBox="0 0 130 78" aria-hidden="true"><path d="M8 12 5
     barPesanan();
   }
   function renderRincian() {
-    const h = hitung(), baris = (nama, nilai) => `<div class="rc"><span>${esc(nama)}</span><b>${esc(nilai)}</b></div>`;
+    const h = hitung(), baris = (nama, nilai) => `<div class="rc"><span>${esc(nama)}</span><b${nilai === NANTI ? ' class="nanti"' : ''}>${esc(nilai)}</b></div>`;
     const kurang = [[valid(2), 'kebutuhan peta'], [valid(3), namaLangkah(3).toLowerCase()], [P.nama.trim(), 'nama'], [P.wilayah.trim(), 'wilayah'], [P.ukuran !== 'lain' || P.ukuranLain.trim(), 'ukuran kertas']].filter(([ok]) => !ok).map(([, t]) => t);
     const isi = !h.peta.length ? baris('Harga dihitung setelah konsultasi', '-')
-      : h.peta.concat(h.tambahan).map((b) => baris(b.label, rupiah(b.nilai))).join('');
+      : h.peta.concat(h.tambahan).map((b) => baris(b.label, b.teks || rupiah(b.nilai))).join('');
     const khusus = h.peta.length ? P.khusus.map((x) => baris(`${x.n}${x.q > 1 ? ' × ' + x.q : ''} (permintaan khusus)`, 'Menyusul')).join('') : '';
     $('#rincian').innerHTML = `<div class="rc-rows">${isi}${khusus}
-      <div class="rc total"><span>${labelTotal(h)}</span><b>${teksTotal(h)}</b></div></div>
-      <p class="muted small">${esc(h.siap || !h.peta.length ? K.catatanHarga || '' : `Masih bisa berubah. Belum diisi: ${kurang.join(', ')}.`)}</p>`;
+      <div class="rc total"><span>${labelTotal(h)}</span><b${h.tutup ? ' class="nanti"' : ''}>${teksTotal(h)}</b></div></div>
+      <p class="muted small">${esc(h.siap || !h.peta.length ? K.catatanHarga || '' : `${h.tutup ? 'Harga muncul setelah semua isian lengkap.' : 'Masih bisa berubah.'} Belum diisi: ${kurang.join(', ')}.`)}</p>`;
   }
   $('#sumIsi').addEventListener('click', (e) => { const b = e.target.closest('[data-ke]'); if (b) { rincianMobil(false); keLangkah(+b.dataset.ke, true); } });
   function rincianMobil(buka) {
@@ -1542,7 +1550,7 @@ return `<svg class="ex" viewBox="0 0 130 78" aria-hidden="true"><path d="M8 12 5
   }
   function renderStatus() {
     const h = hitung(), ada = h.n > 0 || P.bantu;
-    $('#pesanStatus').innerHTML = h.n ? `Pesanan Anda: <b>${h.n} peta</b> · ${h.peta.length ? `${labelTotal(h).toLowerCase()} <b>${teksTotal(h)}</b>` : 'harga setelah konsultasi'}. Lanjutkan kapan saja, isian tersimpan.`
+    $('#pesanStatus').innerHTML = h.n ? `Pesanan Anda: <b>${h.n} peta</b> · ${h.tutup ? 'harga muncul setelah formulir lengkap' : h.peta.length ? `${labelTotal(h).toLowerCase()} <b>${teksTotal(h)}</b>` : 'harga setelah konsultasi'}. Lanjutkan kapan saja, isian tersimpan.`
       : (P.bantu ? 'Anda minta dibantu memilih jenis peta. Lanjutkan pesanan untuk mengirimkannya.' : 'Belum ada peta di pesanan Anda.');
     $('#btnMulai').innerHTML = `${ikon('cart')}${ada ? 'Lanjutkan pesanan' : 'Mulai pesan'}`;
     const n = $('#cartN');

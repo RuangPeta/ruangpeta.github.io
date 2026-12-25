@@ -7,6 +7,7 @@ Keluaran:
 
 Butuh tools/_cache/dem.vrt dan osm_sulbar.json dari data_sulbar.py.
   "C:/Program Files/QGIS 3.22.9/bin/python-qgis-ltr.bat" data_relief3d.py
+Angka ketinggian yang dibaca pengunjung dan legendanya berasal dari DEMNAS (data_tinggi_demnas.py), bukan dari grid ini.
 """
 import os, json, math, base64
 import numpy as np

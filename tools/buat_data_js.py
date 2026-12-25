@@ -197,7 +197,8 @@ for p_ in portofolio:
 # urutan faktor: kerumitan, jenis peta, digitasi, luas wilayah, ketersediaan data, tenggat, jenis pemesan.
 # Faktor kedelapan (layout) dilepas karena layout memakai harga tetap (HARGA_LAYOUT).
 # m = perbandingan berpasangan skala 1-9 (segitiga atas); bobotnya dihitung di main.js dan bisa diubah di mode pemilik.
-AHP = {"min": 25000, "max": 350000,
+# minKkn = harga dasar peta di kelompok "Khusus Program KKN", menggantikan min. Kenaikan tiap faktornya sama dengan peta lain.
+AHP = {"min": 25000, "max": 350000, "minKkn": 80000,
        "m": [[2, 2, 2, 3, 3, 4], [1, 2, 2, 3, 3], [2, 2, 3, 3], [2, 2, 3], [2, 2], [1]]}
 # tambahan per peta untuk mahasiswa yang memesan peta program KKN
 HARGA_LAYOUT = {"polos": 10000, "qr": 20000, "sendiri": 30000}
@@ -242,7 +243,7 @@ OPSI = {
 }
 FAQ = [
     {"t": "Data apa yang perlu saya siapkan?", "j": "Cukup nama wilayah dan tujuan peta. Bila punya data sendiri (titik GPS, SHP, Excel, foto lokasi, logo instansi), kirimkan agar hasilnya lebih tepat."},
-    {"t": "Apakah harga di website sudah pasti?", "j": "Di menu tertulis harga terendah sampai tertinggi. Di formulir, harganya mulai dari yang terendah lalu bertambah sesuai pilihan Anda. Harga akhirnya kami konfirmasi lewat WhatsApp."},
+    {"t": "Apakah harga di website sudah pasti?", "j": "Di menu tertulis harga terendah sampai tertinggi. Di formulir, harganya mulai dari yang terendah lalu bertambah sesuai pilihan Anda. Khusus peta program KKN, harganya muncul setelah semua isian formulir lengkap. Harga akhirnya kami konfirmasi lewat WhatsApp."},
     {"t": "Apakah bisa revisi dan dicetak?", "j": "Bisa. Draf dikirim lebih dulu untuk dicek. File akhir resolusi tinggi siap cetak ukuran A1, atau ukuran lain sesuai permintaan."},
     {"t": "Apakah peta hasil analisis ini resmi?", "j": "Peta kami adalah hasil analisis untuk laporan, tugas, perencanaan, dan sosialisasi. Peta resmi tetap diterbitkan instansi berwenang; kami mencantumkan sumber data dan metode dengan jelas di setiap peta."},
 ]
@@ -264,6 +265,10 @@ G = os.path.join(WEB, "assets", "geo")
 geo = {"hero": json.load(open(os.path.join(G, "hero_sulbar.json"), encoding="utf-8")),
        "hero3d": json.load(open(os.path.join(G, "hero3d.json"), encoding="utf-8")),
        }
+# angka ketinggian: DEMNAS di dalam Sulbar (data_tinggi_demnas.py). Grid hero3d dirata-ratakan 2,7 km, jadi hanya untuk bentuk 3D.
+geo["hero3d"]["halus"] = json.load(open(os.path.join(T, "tinggi_demnas.json"), encoding="utf-8"))
+geo["hero3d"]["maks"] = geo["hero3d"]["halus"].pop("maks")
+geo["hero"]["sumber"] = geo["hero"]["sumber"].replace("DEM Copernicus GLO-90", "Ketinggian DEMNAS (BIG) · relief Copernicus GLO-90")
 with open(os.path.join(WEB, "assets", "js", "geo.js"), "w", encoding="utf-8") as f:
     f.write("/* Dibuat otomatis oleh tools/buat_data_js.py */\nwindow.RP_GEO = ")
     json.dump(geo, f, ensure_ascii=False, separators=(",", ":"))
