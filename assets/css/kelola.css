@@ -43,8 +43,6 @@ body.pemilik .order-bar { bottom: 84px; }
 .kl-sec > p { font-size: .86rem; color: var(--muted); }
 .kl-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .kl-tools > select, .kl-tools > input { flex: 1 1 180px; }
-.kl-bulk { align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: .84rem; font-weight: 600; }
-.kl-bulk .kl-rp { width: 110px; }
 .kl-panel input[type="text"], .kl-panel input[type="number"], .kl-panel input[type="search"], .kl-panel input[type="password"], .kl-panel select, .kl-panel textarea {
   width: 100%; min-height: 40px; border: 1.5px solid var(--line-2); border-radius: 10px; background: var(--surface-2); color: var(--ink);
   padding: 7px 10px; font-size: .92rem; font-weight: 500; transition: border-color .2s, background-color .2s;
@@ -95,3 +93,6 @@ body.pemilik .order-bar { bottom: 84px; }
   .kl-bar .kl-status { display: none; }
   .kl-body { padding: 14px 12px 40px; }
 }
+.kl-bobot { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; font-size: .86rem; margin-bottom: 10px; }
+.kl-bobot i { height: 8px; border-radius: 4px; background: linear-gradient(var(--primary), var(--primary)) left / var(--p) 100% no-repeat, var(--surface-2); }
+.kl-bobot b { font-variant-numeric: tabular-nums; }

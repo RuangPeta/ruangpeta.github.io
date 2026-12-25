@@ -100,7 +100,7 @@
   }
 
   /* ------------------------------------------------------------------ panel editor */
-  const TABS = [['peta', 'Peta & Harga'], ['pesanan', 'Opsi Pesanan'], ['layout', 'Layout'], ['porto', 'Portofolio'],
+  const TABS = [['peta', 'Peta'], ['harga', 'Harga'], ['pesanan', 'Opsi Pesanan'], ['layout', 'Layout'], ['porto', 'Portofolio'],
     ['teks', 'Teks & Kontak'], ['tampilan', 'Tampilan'], ['simpan', 'Simpan']];
   function bukaPanel() {
     let p = $('#klPanel');
@@ -129,7 +129,8 @@
     const body = $('#klBody');
     body.innerHTML = '';
     body.scrollTop = 0;
-    ({ peta: tabPeta, pesanan: tabPesanan, layout: tabLayout, porto: tabPorto, teks: tabTeks, tampilan: tabTampilan, simpan: tabSimpan })[tabAktif](body);
+    if (K().pinHash === APP.PIN_BAWAAN) body.appendChild(el('p', 'hint warn', 'PIN masih PIN bawaan, yang bisa ditebak dari kode situs. Ganti di tab Simpan, lalu simpan ke website.'));
+    ({ peta: tabPeta, harga: tabHarga, pesanan: tabPesanan, layout: tabLayout, porto: tabPorto, teks: tabTeks, tampilan: tabTampilan, simpan: tabSimpan })[tabAktif](body);
     status();
   }
 
@@ -168,6 +169,7 @@
       case 'tampil': return `<label class="tg kl-tg" title="Tampilkan di website"><input type="checkbox" data-k="${f.k}" data-t="cek"${v !== false ? ' checked' : ''}><span></span><small>${v !== false ? 'Tampil' : 'Sembunyi'}</small></label>`;
       case 'pilih': inp = `<select data-k="${f.k}" data-t="teks">${(typeof f.opsi === 'function' ? f.opsi() : f.opsi).map(([a, b]) => `<option value="${esc(a)}"${String(v) === String(a) ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`; break;
       case 'area': inp = `<textarea rows="3" data-k="${f.k}" data-t="teks">${esc(v || '')}</textarea>`; break;
+      case 'centang': return `<div class="kl-f full"><small>${esc(f.label)}</small><div class="checks">${f.opsi.map((n, i) => `<label><input type="checkbox" data-k="${f.k}" data-t="centang" value="${i}"${(v || []).map(Number).includes(i) ? ' checked' : ''}> ${esc(n)}</label>`).join('')}</div></div>`;
       case 'warna': inp = `<input type="color" data-k="${f.k}" data-t="teks" value="${esc(v || '#2E8C82')}">`; break;
       case 'tag': inp = `<input type="text" data-k="${f.k}" data-t="tag" value="${esc((v || []).join(', '))}" placeholder="pisahkan dengan koma">`; break;
       case 'gambar':
@@ -221,6 +223,9 @@
         row.classList.toggle('sembunyi', !t.checked);
         const s = t.parentElement.querySelector('small');
         if (s) s.textContent = t.checked ? 'Tampil' : 'Sembunyi';
+      } else if (jenis === 'centang') {
+        if (!change) return;
+        x[k] = $$(`[data-k="${k}"]:checked`, row).map((c) => +c.value);
       } else if (jenis === 'angka') x[k] = Math.max(0, +t.value || 0);
       else if (jenis === 'tag') x[k] = t.value.split(',').map((s) => s.trim()).filter(Boolean);
       else x[k] = t.value;
@@ -281,44 +286,73 @@
     return { gambarUlang };
   }
 
-  /* ------------------------------------------------------------------ tab: peta & harga */
+  /* ------------------------------------------------------------------ tab: peta */
   let filterPeta = 'semua', cariPeta = '';
   const cocokPeta = (x) => (filterPeta === 'semua' || x.kat === filterPeta) && (!cariPeta || String(x.nama).toLowerCase().includes(cariPeta));
   function tabPeta(body) {
-    const atas = el('section', 'kl-sec', `<h3>Jenis peta &amp; harga</h3>
-      <p>Ubah nama dan harga mulai, sembunyikan, hapus, atau tambah jenis peta baru (lengkap dengan gambar contoh).</p>
+    const atas = el('section', 'kl-sec', `<h3>Jenis peta</h3>
+      <p>Ubah, sembunyikan, hapus, atau tambah jenis peta. Kisaran harganya mengikuti “Jenis untuk harga” dan pengaturan di tab Harga.</p>
       <div class="kl-tools">
         <select id="klFK" aria-label="Kelompok"><option value="semua">Semua kelompok</option>${K().kategori.map((k) => `<option value="${esc(k.id)}">${esc(k.nama)}</option>`).join('')}</select>
         <input type="search" id="klCari" placeholder="Cari jenis peta…" aria-label="Cari jenis peta" value="${esc(cariPeta)}">
-      </div>
-      <div class="kl-tools kl-bulk"><span>Ubah semua harga di daftar ini</span>
-        <span class="kl-rp kanan"><input type="number" id="klPersen" value="10" step="5" aria-label="Persen perubahan"><i>%</i></span>
-        <button type="button" class="btn btn-ghost sm" id="klTerapkan">Terapkan</button></div>`);
+      </div>`);
     body.appendChild(atas);
     $('#klFK').value = K().kategori.some((k) => k.id === filterPeta) ? filterPeta : 'semua';
     const d = daftar(body, {
       ambil: () => K().katalog, saring: cocokPeta,
-      kolom: [{ k: 'nama', label: 'Nama peta', lebar: '2 1 150px' }, { k: 'harga', label: 'Harga mulai', t: 'uang', lebar: '0 0 128px' }, { k: 'tampil', t: 'tampil' }],
+      kolom: [{ k: 'nama', label: 'Nama peta', lebar: '2 1 150px' }, { k: 'jenis', label: 'Jenis untuk harga', t: 'pilih', opsi: APP.ATURAN.jenis.map((n, i) => [i, n]), lebar: '0 0 170px' }, { k: 'tampil', t: 'tampil' }],
       detail: [
+        { k: 'pilihIsi', label: 'Isi tambahan yang ditawarkan', t: 'centang', opsi: APP.pilihanTanya('info') }, { k: 'pilihGambar', label: 'Bagian yang bisa digambar dari foto satelit (kosong = tidak perlu data)', t: 'centang', opsi: APP.pilihanTanya('digit') },
+        { k: 'rinci', label: 'Tanyakan tingkat detail', t: 'pilih', opsi: [['true', 'Ya'], ['false', 'Tidak']] }, { k: 'tambah', label: 'Tambahan tetap per peta', t: 'uang' },
         { k: 'kat', label: 'Kelompok', t: 'pilih', opsi: () => K().kategori.map((k) => [k.id, k.nama]) },
         { k: 'kesulitan', label: 'Tingkat kesulitan', t: 'pilih', opsi: [['Mudah', 'Mudah'], ['Sedang', 'Sedang'], ['Sulit', 'Sulit']] },
         { k: 'fungsi', label: 'Kegunaan / deskripsi', t: 'area', penuh: true },
         { k: 'skala', label: 'Skala umum' }, { k: 'software', label: 'Software' },
         { k: 'data', label: 'Data & sumber', penuh: true }, { k: 'isi', label: 'Isi peta', penuh: true },
         { k: 'contoh', label: 'Gambar contoh', t: 'gambar' }],
-      baru: () => ({ id: 'peta-' + uid(), kat: filterPeta !== 'semua' ? filterPeta : (K().kategori[0] || {}).id, nama: 'Jenis peta baru', fungsi: '', skala: '', data: '', isi: '', software: 'QGIS', kesulitan: 'Sedang', harga: 150000, contoh: null, tampil: true }),
+      baru: () => ({ id: 'peta-' + uid(), kat: filterPeta !== 'semua' ? filterPeta : (K().kategori[0] || {}).id, nama: 'Jenis peta baru', fungsi: '', skala: '', data: '', isi: '', software: 'QGIS', kesulitan: 'Sedang', jenis: 1, pilihIsi: [0, 1, 2], pilihGambar: [], rinci: true, tambah: 0, contoh: null, tampil: true }),
       labelTambah: 'Tambah jenis peta', kosong: 'Tidak ada jenis peta pada filter ini.',
     });
     $('#klFK').addEventListener('change', (e) => { filterPeta = e.target.value; d.gambarUlang(); });
     $('#klCari').addEventListener('input', (e) => { cariPeta = e.target.value.trim().toLowerCase(); d.gambarUlang(); });
-    $('#klTerapkan').addEventListener('click', () => {
-      const p = +$('#klPersen').value || 0;
-      let n = 0;
-      K().katalog.forEach((x) => { if (cocokPeta(x)) { x.harga = Math.max(0, Math.round(((+x.harga || 0) * (1 + p / 100)) / 5000) * 5000); n++; } });
-      d.gambarUlang();
+  }
+
+  /* ------------------------------------------------------------------ tab: harga (AHP) */
+  const FAKTOR = [['Kerumitan', 'banyaknya isi dan kerincian'], ['Jenis peta', 'lokasi biasa sampai pemodelan'], ['Digitasi', 'yang digambar dari citra satelit'], ['Luas wilayah', 'desa sampai kabupaten'],
+    ['Ketersediaan data', 'siap pakai atau harus dicari'], ['Tenggat', 'makin mepet makin tinggi'], ['Jenis pemesan', 'mahasiswa, umum, atau instansi']];
+  const SKALA = { 2: 'sedikit lebih penting', 3: 'agak lebih penting', 4: 'cukup lebih penting', 5: 'lebih penting', 6: 'jauh lebih penting', 7: 'sangat lebih penting', 8: 'hampir mutlak lebih penting', 9: 'mutlak lebih penting' };
+  function tabHarga(body) {
+    const nama = (i) => FAKTOR[i][0];
+    const pilihan = (i, j, v) => [9, 8, 7, 6, 5, 4, 3, 2, 1, -2, -3, -4, -5, -6, -7, -8, -9].map((n) => `<option value="${n}"${n === v ? ' selected' : ''}>${n === 1 ? 'Sama penting' : `${nama(n > 0 ? i : j)} ${SKALA[Math.abs(n)]} (${Math.abs(n)})`}</option>`).join('');
+    const s = el('section', 'kl-sec', `<h3>Batas harga satu peta</h3><p>Harga setiap pesanan dihitung di antara dua angka ini menurut jawaban pelanggan.</p>
+      <div class="kl-tools">${[['min', 'Harga terendah'], ['max', 'Harga tertinggi']].map(([k, n]) => `<label class="kl-f"><small>${n}</small><span class="kl-rp"><i>Rp</i><input type="number" min="0" step="5000" inputmode="numeric" data-ahp="${k}" value="${+K().ahp[k]}"></span></label>`).join('')}</div>
+      <p class="err" id="klBatas" hidden>Harga tertinggi harus lebih besar dari harga terendah.</p>
+      <h3>Bobot tiap faktor</h3><p>Makin besar bobotnya, makin besar pengaruhnya ke harga.</p><div id="klBobot"></div>
+      <h3>Mana yang lebih penting?</h3><p>Bandingkan dua faktor: mana yang lebih membuat pekerjaan berat atau mahal?</p>
+      ${K().ahp.m.map((r, i) => `<details class="kl-det"><summary>${nama(i)}: ${FAKTOR[i][1]}</summary><div class="kl-tools">${r.map((v, k) => { const j = i + 1 + k; return `<label class="kl-f full"><small>${nama(i)} atau ${nama(j).toLowerCase()}?</small><select data-i="${i}" data-k="${k}">${pilihan(i, j, v >= 1 ? Math.round(v) : -Math.round(1 / v))}</select></label>`; }).join('')}</div></details>`).join('')}
+      <button type="button" class="btn btn-ghost sm" id="klAhpAwal">${ikon('refresh')}Kembalikan nilai awal</button>`);
+    body.appendChild(s);
+    const gambarBobot = () => {
+      const { w, cr, beda } = APP.bobotAhp(K().ahp.m), urut = w.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+      $('#klBobot').innerHTML = `<div class="kl-bobot">${urut.map(([v, i]) => `<span>${nama(i)}</span><i style="--p:${(v / urut[0][0]) * 100}%"></i><b>${(v * 100).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</b>`).join('')}</div>
+        <p class="hint${cr > 0.1 ? ' warn' : ''}">${cr > 0.1 ? `Jawaban Anda saling bertentangan (CR ${cr.toLocaleString('id-ID', { maximumFractionDigits: 3 })}, paling tinggi 0,1). Periksa lagi <b>${nama(beda[1])}</b> dan <b>${nama(beda[2]).toLowerCase()}</b>.` : `Perbandingannya konsisten (CR ${cr.toLocaleString('id-ID', { maximumFractionDigits: 3 })}, batasnya 0,1).`}</p>`;
+    };
+    gambarBobot();
+    s.addEventListener('input', (e) => {
+      const d = e.target.dataset;
+      if (d.ahp) {
+        const a = +$('[data-ahp="min"]', s).value, b = +$('[data-ahp="max"]', s).value, salah = !(a >= 0 && b > a);
+        $('#klBatas').hidden = !salah;
+        if (salah) return;
+        K().ahp.min = a; K().ahp.max = b;
+      } else if (d.k !== undefined) {
+        const v = +e.target.value;
+        K().ahp.m[d.i][d.k] = v > 0 ? v : -1 / v;
+        gambarBobot();
+      } else return;
       ubah();
-      toast(`${n} harga diubah ${p > 0 ? '+' : ''}${p}% (dibulatkan ke Rp 5.000)`);
     });
+    $('#klAhpAwal').addEventListener('click', () => { K().ahp = APP.bawaan().ahp; ubah(); renderTab(); toast('Pengaturan harga dikembalikan'); });
   }
 
   /* ------------------------------------------------------------------ tab: opsi pesanan */
@@ -334,27 +368,23 @@
         { k: 'per', label: 'Dihitung', t: 'pilih', opsi: [['pesanan', 'per pesanan'], ['peta', 'per peta']], lebar: '0 0 130px' }],
       baru: () => ({ id: 'f-' + uid(), nama: 'Format baru', harga: 0, per: 'pesanan' }), labelTambah: 'Tambah format',
     });
-    daftar(body, {
-      judul: 'Paket waktu pengerjaan', ket: 'Dipakai di langkah 3. “Maks hari” menentukan paket otomatis dari tanggal yang dipilih klien; tambahan % dihitung dari subtotal.', ambil: () => K().waktu,
-      kolom: [{ k: 'nama', label: 'Paket', lebar: '1 1 110px' }, { k: 'ket', label: 'Keterangan', lebar: '2 1 140px' },
-        { k: 'hari', label: 'Maks hari', t: 'angka', lebar: '0 0 90px' }, { k: 'persen', label: 'Tambahan', t: 'persen', lebar: '0 0 105px' }],
-      baru: () => ({ id: 'w-' + uid(), nama: 'Paket baru', ket: '', hari: 5, persen: 0 }), labelTambah: 'Tambah paket',
-    });
     const s = el('section', 'kl-sec', `<h3>Lainnya</h3>
-      <label class="kl-f"><small>Harga “Rancang layout sendiri” (per peta)</small><span class="kl-rp"><i>Rp</i><input type="number" min="0" step="5000" id="klRancang" value="${+K().hargaRancang || 0}"></span></label>
       <label class="kl-f full"><small>Catatan harga (tampil di ringkasan pesanan)</small><textarea rows="3" id="klCatHarga">${esc(K().catatanHarga || '')}</textarea></label>`);
     body.appendChild(s);
-    $('#klRancang').addEventListener('input', (e) => { K().hargaRancang = Math.max(0, +e.target.value || 0); ubah(); });
     $('#klCatHarga').addEventListener('input', (e) => { K().catatanHarga = e.target.value; ubah(); });
   }
 
   /* ------------------------------------------------------------------ tab: layout & portofolio */
   function tabLayout(body) {
+    const s = el('section', 'kl-sec', `<h3>Harga layout per peta</h3><p>Contoh layout khusus mahasiswa program KKN; layout sendiri berlaku untuk semua pemesan. Layout yang diserahkan ke Ruang Peta tanpa tambahan.</p>
+      <div class="kl-tools">${[['polos', 'Contoh, tanpa QR'], ['qr', 'Contoh, dengan QR'], ['sendiri', 'Rancangan sendiri']].map(([k, n]) => `<label class="kl-f"><small>${n}</small><span class="kl-rp"><i>Rp</i><input type="number" min="0" step="5000" inputmode="numeric" data-hl="${k}" value="${+K().hargaLayout[k] || 0}"></span></label>`).join('')}</div>`);
+    body.appendChild(s);
+    s.addEventListener('input', (e) => { if (e.target.dataset.hl) { K().hargaLayout[e.target.dataset.hl] = Math.max(0, +e.target.value || 0); ubah(); } });
     daftar(body, {
-      judul: 'Pilihan layout', ket: 'Tampil di bagian Pilihan Layout dan langkah 2 pemesanan. Biaya tambahan dihitung per peta (0 = termasuk harga peta).', ambil: () => K().layouts,
-      kolom: [{ k: 'nama', label: 'Nama layout', lebar: '2 1 150px' }, { k: 'harga', label: 'Tambahan/peta', t: 'uang', lebar: '0 0 128px' }, { k: 'tampil', t: 'tampil' }],
+      judul: 'Pilihan layout', ket: 'Tampil di bagian Pilihan Layout dan langkah 3 pemesanan program KKN.', ambil: () => K().layouts,
+      kolom: [{ k: 'nama', label: 'Nama layout', lebar: '2 1 150px' }, { k: 'tampil', t: 'tampil' }],
       detail: [{ k: 'desk', label: 'Deskripsi', t: 'area', penuh: true }, { k: 'orientasi', label: 'Orientasi' }, { k: 'tag', label: 'Label (pisahkan koma)', t: 'tag' }, { k: 'img', label: 'Gambar layout', t: 'gambar' }],
-      baru: () => ({ id: 'lay-' + uid(), nama: 'Layout baru', desk: '', orientasi: 'Lanskap', tag: [], img: null, harga: 0, tampil: true }),
+      baru: () => ({ id: 'lay-' + uid(), nama: 'Layout baru', desk: '', orientasi: 'Lanskap', tag: [], img: null, tampil: true }),
       labelTambah: 'Tambah layout',
     });
   }

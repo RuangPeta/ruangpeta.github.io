@@ -1,0 +1,342 @@
+{
+ "web": [
+  {
+   "no": 1,
+   "nama": "Potensi Wilayah",
+   "file": "web-01-potensi-wilayah",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 2,
+   "nama": "Potensi Sumber Daya Alam",
+   "file": "web-02-potensi-sumber-daya-alam",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 3,
+   "nama": "Penggunaan Lahan",
+   "file": "web-03-penggunaan-lahan",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 4,
+   "nama": "Tutupan Lahan",
+   "file": "web-04-tutupan-lahan",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 5,
+   "nama": "Potensi Pertanian",
+   "file": "web-05-potensi-pertanian",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 6,
+   "nama": "Sumber Daya Air",
+   "file": "web-06-sumber-daya-air",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 7,
+   "nama": "Kemiringan Lereng",
+   "file": "web-07-kemiringan-lereng",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 8,
+   "nama": "Jenis Tanah",
+   "file": "web-08-jenis-tanah",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 9,
+   "nama": "Potensi Ekonomi",
+   "file": "web-09-potensi-ekonomi",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 10,
+   "nama": "Potensi Wisata",
+   "file": "web-10-potensi-wisata",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 11,
+   "nama": "Jalur Distribusi Hasil Pertanian",
+   "file": "web-11-jalur-distribusi-hasil-pertanian",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 12,
+   "nama": "Pusat Pertumbuhan Ekonomi",
+   "file": "web-12-pusat-pertumbuhan-ekonomi",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 13,
+   "nama": "Jaringan Jalan",
+   "file": "web-13-jaringan-jalan",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 14,
+   "nama": "Aksesibilitas",
+   "file": "web-14-aksesibilitas",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 15,
+   "nama": "Sarana Pendidikan",
+   "file": "web-15-sarana-pendidikan",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 16,
+   "nama": "Sarana Kesehatan",
+   "file": "web-16-sarana-kesehatan",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 17,
+   "nama": "Sarana Peribadatan",
+   "file": "web-17-sarana-peribadatan",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 18,
+   "nama": "Persebaran Penduduk",
+   "file": "web-18-persebaran-penduduk",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 19,
+   "nama": "Kepadatan Penduduk",
+   "file": "web-19-kepadatan-penduduk",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 20,
+   "nama": "Kesesuaian Lahan",
+   "file": "web-20-kesesuaian-lahan",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 21,
+   "nama": "Potensi Pengembangan Wilayah",
+   "file": "web-21-potensi-pengembangan-wilayah",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 22,
+   "nama": "Arahan Pemanfaatan Ruang",
+   "file": "web-22-arahan-pemanfaatan-ruang",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 23,
+   "nama": "Curah Hujan",
+   "file": "web-23-curah-hujan",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 24,
+   "nama": "Topografi",
+   "file": "web-24-topografi",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 26,
+   "nama": "Geologi",
+   "file": "web-26-geologi",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 27,
+   "nama": "Geomorfologi",
+   "file": "web-27-geomorfologi",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 28,
+   "nama": "Daerah Aliran Sungai",
+   "file": "web-28-daerah-aliran-sungai",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 29,
+   "nama": "Drainase Tanah",
+   "file": "web-29-drainase-tanah",
+   "w": 1800,
+   "h": 1320
+  },
+  {
+   "no": 33,
+   "nama": "Administrasi",
+   "file": "web-33-administrasi",
+   "w": 1800,
+   "h": 1320
+  }
+ ],
+ "kkn": [
+  {
+   "no": 1,
+   "nama": "Foto Kiri Kanan",
+   "file": "kkn-01-foto-kiri-kanan",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 2,
+   "nama": "Foto Atas Bawah",
+   "file": "kkn-02-foto-atas-bawah",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 3,
+   "nama": "Foto Keliling",
+   "file": "kkn-03-foto-keliling",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 4,
+   "nama": "Judul Atas",
+   "file": "kkn-04-judul-atas",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 5,
+   "nama": "Panel Dokumentasi",
+   "file": "kkn-05-panel-dokumentasi",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 6,
+   "nama": "Potret",
+   "file": "kkn-06-potret",
+   "w": 1500,
+   "h": 2121
+  },
+  {
+   "no": 7,
+   "nama": "Panel Bawah",
+   "file": "kkn-07-panel-bawah",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 8,
+   "nama": "Peta Detail",
+   "file": "kkn-08-peta-detail",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 9,
+   "nama": "Panel Kiri",
+   "file": "kkn-09-panel-kiri",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 10,
+   "nama": "Tabel Sarana",
+   "file": "kkn-10-tabel-sarana",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 11,
+   "nama": "Peta Utama",
+   "file": "kkn-11-peta-utama",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 12,
+   "nama": "Foto Atas Bawah QR Ganda",
+   "file": "kkn-12-foto-atas-bawah-qr-ganda",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 13,
+   "nama": "Foto Kiri Kanan Atas Bawah",
+   "file": "kkn-13-foto-kiri-kanan-atas-bawah",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 14,
+   "nama": "Lebar Penggunaan Lahan",
+   "file": "kkn-14-lebar-penggunaan-lahan",
+   "w": 2200,
+   "h": 1100
+  },
+  {
+   "no": 15,
+   "nama": "Peta Digital 16 Foto",
+   "file": "kkn-15-peta-digital-16-foto",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 16,
+   "nama": "Pita Judul Atas",
+   "file": "kkn-16-pita-judul-atas",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 17,
+   "nama": "Foto Kiri Kanan",
+   "file": "kkn-17-foto-kiri-kanan",
+   "w": 2200,
+   "h": 1556
+  },
+  {
+   "no": 18,
+   "nama": "Tiga Panel Jejak KKN",
+   "file": "kkn-18-tiga-panel-jejak-kkn",
+   "w": 2200,
+   "h": 1167
+  },
+  {
+   "no": 19,
+   "nama": "Peta Tegak Foto Atas Bawah",
+   "file": "kkn-19-peta-tegak-foto-atas-bawah",
+   "w": 2200,
+   "h": 1732
+  }
+ ]
+}

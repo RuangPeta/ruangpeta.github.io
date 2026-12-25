@@ -15,6 +15,7 @@
 
   const sc = document.createElement('script');
   sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  sc.integrity = 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu';
   sc.crossOrigin = 'anonymous';
   sc.onload = () => { try { mulai(window.THREE); } catch (e) { console.warn('Peta 3D tidak bisa dimuat:', e); } };
   document.head.appendChild(sc);
@@ -90,20 +91,32 @@
 
     /* label & penanda (HTML di atas kanvas) */
     const titik = [];
-    const tambahTitik = (lon, lat, kelas, html, angkat) => {
+    const tambahTitik = (lon, lat, kelas, html, angkat, kab) => {
       const el = document.createElement('div');
       el.className = 'l3 ' + kelas;
       el.innerHTML = html;
       lab.appendChild(el);
       /* prioritas: makin kecil makin penting; label penting ditempatkan dulu saat menghindari tabrakan */
       const prio = /prov\b/.test(kelas) && /kota/.test(kelas) ? 0 : /kota/.test(kelas) ? 1 : /kab/.test(kelas) ? 2 : /prov/.test(kelas) ? 3 : 4;
-      titik.push({ el, prio, geser: null, v: new T.Vector3(keX(lon), keY(lat), LANTAI + elevasi(lon, lat) * SKALA_Z + (angkat || 0.06)) });
+      titik.push({ el, prio, kab, geser: null, v: new T.Vector3(keX(lon), keY(lat), LANTAI + elevasi(lon, lat) * SKALA_Z + (angkat || 0.06)) });
     };
     const aman = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     (G.wilayah || []).forEach((w) => tambahTitik(w.lon, w.lat, w.jenis === 'laut' ? 'l3-laut' : 'l3-prov', aman(w.t), w.jenis === 'laut' ? 0.02 : 0.2));
-    G.label.forEach((k) => tambahTitik(k.lon, k.lat, 'l3-kab', aman(String(k.nama).toUpperCase()), 0.12));
+    G.label.forEach((k) => tambahTitik(k.lon, k.lat, 'l3-kab', aman(String(k.nama).toUpperCase()), 0.12, k.nama));
     G.kota.forEach((k) => tambahTitik(k.lon, k.lat, 'l3-kota' + (k.prov ? ' prov' : ''), k.prov ? `<i></i><span>${aman(k.nama)}</span>` : '<i></i>'));
     titik.sort((a, b) => a.prio - b.prio);
+    /* cuaca dari cuaca.js ditulis di bawah nama kabupaten */
+    const tulisCuaca = () => {
+      const C = window.RP_CUACA || {};
+      titik.forEach((p) => {
+        const c = p.kab && C[p.kab];
+        if (!c) return;
+        p.el.innerHTML = `${aman(p.kab.toUpperCase())}<span class="l3-cuaca"><svg><use href="#i-${c.ikon}"/></svg>${Math.round(c.suhu)}°</span>`;
+        p.w = 0;
+      });
+      jalan();
+    };
+    document.addEventListener('rp:cuaca', tulisCuaca);
 
     /* legenda ketinggian & petunjuk */
     const leg = document.createElement('div');
@@ -151,13 +164,23 @@
       return true;
     };
     kanvas.addEventListener('pointerdown', (e) => {
-      seret = { x: e.clientX, y: e.clientY, sentuh: e.pointerType === 'touch' };
+      seret = { x: e.clientX, y: e.clientY, sentuh: e.pointerType === 'touch', x0: e.clientX, y0: e.clientY };
       if (!seret.sentuh) kanvas.setPointerCapture(e.pointerId);
       petunjuk.classList.add('hilang');
       stage.classList.add('menyeret');
     });
     const lepas = () => { seret = null; diamSejak = performance.now(); stage.classList.remove('menyeret'); };
-    kanvas.addEventListener('pointerup', lepas);
+    kanvas.addEventListener('pointerup', (e) => {
+      /* ketukan tanpa menyeret: tampilkan nama kabupaten di titik itu */
+      if (seret && Math.hypot(e.clientX - seret.x0, e.clientY - seret.y0) < 8) {
+        const r = kanvas.getBoundingClientRect();
+        /* tulisan nama kabupaten bisa berada di luar wilayahnya, jadi yang diketuk dicek dari tulisannya dulu */
+        const nama = titik.find((p) => { const b = p.kab && p.el.style.opacity !== '0' && p.el.getBoundingClientRect(); return b && e.clientX > b.left - 6 && e.clientX < b.right + 6 && e.clientY > b.top - 6 && e.clientY < b.bottom + 6; });
+        posisiKursor = { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height, ketuk: true, kab: nama && nama.kab };
+      }
+      lepas();
+      jalan();
+    });
     kanvas.addEventListener('pointercancel', lepas);
     kanvas.addEventListener('pointerleave', () => { tip.hidden = true; });
 
@@ -183,6 +206,15 @@
       if (!posisiKursor) return;
       const p = posisiKursor;
       posisiKursor = null;
+      if (p.kab) {
+        const c = (window.RP_CUACA || {})[p.kab];
+        tip.textContent = `Kab. ${p.kab}${c ? ` · ${Math.round(c.suhu)}°, ${c.teks.toLowerCase()}` : ''}`;
+        tip.style.left = `${p.x}px`;
+        tip.style.top = `${p.y - 8}px`;
+        tip.hidden = false;
+        document.dispatchEvent(new CustomEvent('rp:kab', { detail: p.kab }));
+        return;
+      }
       mouse.set((p.x / p.w) * 2 - 1, -(p.y / p.h) * 2 + 1);
       ray.setFromCamera(mouse, camera);
       const kena = ray.intersectObject(darat, false)[0];
@@ -192,7 +224,8 @@
       const lat = G.lat0 + (lokal.y + PANJANG / 2) / PANJANG * (G.lat1 - G.lat0);
       const i = sel(lon, lat), z = i < 0 ? 0 : tinggi[i], k = i < 0 ? 0 : kabGrid[i];
       koord.textContent = `${dms(lat, 'LU', 'LS')} · ${dms(lon, 'BT', 'BB')}${z > 0 ? ' · ' + angka(z) + ' m' : ''}`;
-      tip.textContent = z <= 0 ? 'Laut' : k ? `Kab. ${G.kabNama[k - 1]} · ${angka(z)} m dpl` : `Di luar Sulawesi Barat · ${angka(z)} m dpl`;
+      tip.textContent = z <= 0 ? 'Laut' : k ? `Kab. ${G.kabNama[k - 1]}${(window.RP_CUACA || {})[G.kabNama[k - 1]] ? ` · ${Math.round(window.RP_CUACA[G.kabNama[k - 1]].suhu)}°, ${window.RP_CUACA[G.kabNama[k - 1]].teks.toLowerCase()}` : ''} · ${angka(z)} m dpl` : `Di luar Sulawesi Barat · ${angka(z)} m dpl`;
+      if (p.ketuk && z > 0 && k) document.dispatchEvent(new CustomEvent('rp:kab', { detail: G.kabNama[k - 1] }));
       tip.style.left = `${p.x}px`;
       tip.style.top = `${p.y - 8}px`;
       tip.hidden = false;
@@ -286,6 +319,7 @@
     document.addEventListener('rp-gerak', jalan);
     kanvas.addEventListener('pointermove', jalan);
     kanvas.addEventListener('pointerdown', jalan);
+    if (window.RP_CUACA) tulisCuaca();
     jalan();
   }
 })();
